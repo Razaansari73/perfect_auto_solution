@@ -1,0 +1,104 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Customer_model extends CI_Model {
+
+    public function __construct() {
+        parent::__construct();
+    }
+
+    public function get_customers($limit = 10, $offset = 0, $search = '') {
+        if (!empty($search)) {
+            $this->db->group_start();
+            $this->db->like('customer_name', $search);
+            $this->db->or_like('mobile_number', $search);
+            $this->db->or_like('email', $search);
+            $this->db->group_end();
+        }
+        $this->db->order_by('id', 'DESC');
+        return $this->db->limit($limit, $offset)->get('customers')->result_array();
+    }
+
+    public function count_customers($search = '') {
+        if (!empty($search)) {
+            $this->db->group_start();
+            $this->db->like('customer_name', $search);
+            $this->db->or_like('mobile_number', $search);
+            $this->db->or_like('email', $search);
+            $this->db->group_end();
+        }
+        return $this->db->count_all_results('customers');
+    }
+
+    public function get_customer($id) {
+        return $this->db->where('id', $id)->get('customers')->row_array();
+    }
+
+    public function get_customer_by_mobile($mobile_number) {
+        return $this->db->where('mobile_number', $mobile_number)->get('customers')->row_array();
+    }
+
+    public function create_customer($data) {
+        $data['created_at'] = date('Y-m-d H:i:s');
+        $this->db->insert('customers', $data);
+        return $this->db->insert_id();
+    }
+
+    public function update_customer($id, $data) {
+        $data['updated_at'] = date('Y-m-d H:i:s');
+        return $this->db->where('id', $id)->update('customers', $data);
+    }
+
+    public function delete_customer($id) {
+        return $this->db->where('id', $id)->delete('customers');
+    }
+
+    public function get_customer_balance($customer_id) {
+        $this->db->select('SUM(CASE WHEN type = "credit" THEN amount ELSE -amount END) as balance');
+        $this->db->where('customer_id', $customer_id);
+        $result = $this->db->get('transactions')->row();
+        return $result ? $result->balance : 0;
+    }
+
+    public function get_customer_transactions($customer_id, $limit = 10, $offset = 0) {
+        $this->db->select('t.*, v.vehicle_type, v.amount as vehicle_amount');
+        $this->db->from('transactions t');
+        $this->db->join('vehicles v', 'v.id = t.vehicle_id', 'left');
+        $this->db->where('t.customer_id', $customer_id);
+        $this->db->order_by('t.created_at', 'DESC');
+        $this->db->limit($limit, $offset);
+        return $this->db->get()->result_array();
+    }
+
+    public function count_customer_transactions($customer_id) {
+        return $this->db->where('customer_id', $customer_id)->count_all_results('transactions');
+    }
+
+    public function get_customer_summary($customer_id) {
+        // Get total transactions
+        $this->db->select('COUNT(*) as total_transactions');
+        $this->db->where('customer_id', $customer_id);
+        $total_transactions = $this->db->get('transactions')->row()->total_transactions;
+
+        // Get total credit and debit
+        $this->db->select('
+            SUM(CASE WHEN type = "credit" THEN amount ELSE 0 END) as total_credit,
+            SUM(CASE WHEN type = "debit" THEN amount ELSE 0 END) as total_debit
+        ');
+        $this->db->where('customer_id', $customer_id);
+        $amounts = $this->db->get('transactions')->row();
+
+        // Get vehicle count
+        $this->db->select('COUNT(*) as total_vehicles');
+        $this->db->where('customer_id', $customer_id);
+        $total_vehicles = $this->db->get('vehicles')->row()->total_vehicles;
+
+        return [
+            'total_transactions' => $total_transactions,
+            'total_credit' => $amounts->total_credit ?: 0,
+            'total_debit' => $amounts->total_debit ?: 0,
+            'balance' => ($amounts->total_credit ?: 0) - ($amounts->total_debit ?: 0),
+            'total_vehicles' => $total_vehicles
+        ];
+    }
+} 

@@ -61,6 +61,11 @@ if ($logged_in):
                     <span class="ml-3">Reports</span>
                 </a>
                 
+                <a href="<?= base_url('customers') ?>" class="flex items-center px-4 py-2 rounded hover:bg-blue-700 transition-colors <?= $active_page == 'customers' ? 'bg-blue-700' : '' ?>">
+                    <i class="fas fa-users w-5"></i>
+                    <span class="ml-3">Customers</span>
+                </a>
+                
                 <!-- <a href="<?= base_url('profile') ?>" class="flex items-center px-4 py-2 rounded hover:bg-blue-700 transition-colors <?= $active_page == 'profile' ? 'bg-blue-700' : '' ?>">
                     <i class="fas fa-user w-5"></i>
                     <span class="ml-3">Profile</span>

@@ -47,6 +47,10 @@ class Reports extends CI_Controller {
 
     public function export_excel() {
         $filters = $this->input->get() ?: [];
+        // Remove pagination filters for export
+        unset($filters['limit']);
+        unset($filters['offset']);
+        unset($filters['page']);
         $results = $this->Reports_model->get_filtered($filters);
         $rows = isset($results['results']) ? $results['results'] : $results;
         header('Content-Type: text/csv');
@@ -69,14 +73,19 @@ class Reports extends CI_Controller {
 
     public function export_pdf() {
         $filters = $this->input->get() ?: [];
+        // Remove pagination filters for export
+        unset($filters['limit']);
+        unset($filters['offset']);
+        unset($filters['page']);
         $results = $this->Reports_model->get_filtered($filters);
+        $rows = isset($results['results']) ? $results['results'] : $results;
         // Simple PDF output using HTML
         header('Content-Type: application/pdf');
         header('Content-Disposition: attachment;filename="reports_export.pdf"');
         echo '<h2>Reports Export</h2>';
         echo '<table border="1" cellpadding="5" cellspacing="0">';
         echo '<tr><th>Vehicle Type</th><th>Customer Name</th><th>Mobile Number</th><th>Amount</th><th>Payment Status</th><th>Entry Date</th></tr>';
-        foreach ($results as $row) {
+        foreach ($rows as $row) {
             echo '<tr>';
             echo '<td>' . htmlspecialchars($row['vehicle_type']) . '</td>';
             echo '<td>' . htmlspecialchars($row['customer_name']) . '</td>';

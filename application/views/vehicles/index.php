@@ -16,7 +16,7 @@
                     <option value="">Select type</option>
                     <option value="Car">Car</option>
                     <option value="Bike">Bike</option>
-                    <option value="Auto">Auto</option>
+                    <option value="Auto" selected>Auto</option>
                 </select>
             </div>
             <div>
@@ -27,13 +27,13 @@
             </div>
             <div>
                 <label for="customer_name" class="block text-sm font-medium text-gray-700">Customer Name</label>
-                <input id="customer_name" name="customer_name" type="text" required
+                <input id="customer_name" name="customer_name" type="text" 
                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     placeholder="Enter customer name">
             </div>
             <div>
                 <label for="mobile_number" class="block text-sm font-medium text-gray-700">Mobile Number</label>
-                <input id="mobile_number" name="mobile_number" type="text" required
+                <input id="mobile_number" name="mobile_number" type="text"
                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     placeholder="Enter mobile number">
             </div>
@@ -54,7 +54,8 @@
             <div>
                 <label for="entry_date" class="block text-sm font-medium text-gray-700">Entry Date</label>
                 <input id="entry_date" name="entry_date" type="date" required
-                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    value="<?= date('Y-m-d') ?>">
             </div>
             <div class="md:col-span-2 flex items-end">
                 <button type="submit"
@@ -131,7 +132,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Customer Name</label>
-                <input type="text" name="customer_name" id="edit-customer_name" class="w-full border rounded px-2 py-2" required>
+                <input type="text" name="customer_name" id="edit-customer_name" class="w-full border rounded px-2 py-2">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Mobile Number</label>

@@ -64,6 +64,16 @@ class Customers extends CI_Controller {
             
             $customer_id = $this->Customer_model->create_customer($data);
             if ($customer_id) {
+                // Handle materials
+                $materials = $this->input->post('materials');
+                $materials_date = $this->input->post('materials_date');
+                if ($materials && is_array($materials)) {
+                    foreach ($materials as &$mat) {
+                        $mat['date'] = $materials_date;
+                    }
+                    unset($mat);
+                    $this->Customer_model->add_materials($customer_id, $materials);
+                }
                 $this->session->set_flashdata('success', 'Customer created successfully.');
                 redirect('customers');
             } else {
@@ -108,6 +118,11 @@ class Customers extends CI_Controller {
             }
             
             if ($this->Customer_model->update_customer($id, $data)) {
+                // Handle materials
+                $materials = $this->input->post('materials'); // expects array of materials
+                if ($materials && is_array($materials)) {
+                    $this->Customer_model->update_materials($id, $materials);
+                }
                 $this->session->set_flashdata('success', 'Customer updated successfully.');
                 redirect('customers');
             } else {
@@ -184,9 +199,21 @@ class Customers extends CI_Controller {
             }
             
             $transaction_id = $this->Transaction_model->add_payment($customer_id, $amount, $description, $vehicle_id);
+            // Save new materials if provided
+            $materials = $this->input->post('materials');
+            $materials_date = $this->input->post('materials_date');
+            if ($materials && is_array($materials)) {
+                foreach ($materials as &$mat) {
+                    $mat['date'] = $materials_date;
+                }
+                unset($mat);
+                $this->Customer_model->add_materials($customer_id, array_filter($materials, function($m) {
+                    return !empty($m['material_name']) && !empty($m['rate']) && !empty($m['quantity']);
+                }));
+            }
             if ($transaction_id) {
                 $this->session->set_flashdata('success', 'Payment added successfully.');
-                redirect('customers/view/' . $customer_id);
+                redirect('customers/' );
             } else {
                 $this->session->set_flashdata('error', 'Failed to add payment.');
             }
@@ -228,9 +255,21 @@ class Customers extends CI_Controller {
             }
             
             $transaction_id = $this->Transaction_model->add_charge($customer_id, $amount, $description, $vehicle_id);
+            // Save new materials if provided
+            $materials = $this->input->post('materials');
+            $materials_date = $this->input->post('materials_date');
+            if ($materials && is_array($materials)) {
+                foreach ($materials as &$mat) {
+                    $mat['date'] = $materials_date;
+                }
+                unset($mat);
+                $this->Customer_model->add_materials($customer_id, array_filter($materials, function($m) {
+                    return !empty($m['material_name']) && !empty($m['rate']) && !empty($m['quantity']);
+                }));
+            }
             if ($transaction_id) {
                 $this->session->set_flashdata('success', 'Charge added successfully.');
-                redirect('customers/view/' . $customer_id);
+                redirect('customers/');
             } else {
                 $this->session->set_flashdata('error', 'Failed to add charge.');
             }

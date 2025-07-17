@@ -20,6 +20,7 @@ class Vehicles extends CI_Controller {
             'name' => $this->session->userdata('user_name'),
             'email' => $this->session->userdata('user_email'),
         ];
+        $data['vehicles'] = $this->vehicle_model->get_all_vehicles();
         $this->load->view('vehicles/index', $data);
     }
 

@@ -50,6 +50,48 @@
             </div>
         </div>
 
+        <!-- Materials Section -->
+        <div>
+            <label class="block text-lg font-semibold text-gray-700 mb-2">Materials</label>
+            <table class="min-w-full bg-white border border-gray-200 rounded-lg mb-2" id="materials-table">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-2 py-2 text-xs font-medium text-gray-500 uppercase">Material Name</th>
+                        <th class="px-2 py-2 text-xs font-medium text-gray-500 uppercase">Rate</th>
+                        <th class="px-2 py-2 text-xs font-medium text-gray-500 uppercase">Quantity</th>
+                        <th class="px-2 py-2 text-xs font-medium text-gray-500 uppercase">Total Amount</th>
+                        <th class="px-2 py-2 text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="materials-body">
+                    <?php
+                    $materials = isset($materials) ? $materials : (isset($customer['id']) ? $this->Customer_model->get_materials($customer['id']) : []);
+                    if (empty($materials)) {
+                        $materials = [[
+                            'material_name' => '',
+                            'rate' => '',
+                            'quantity' => '',
+                            'total_amount' => '',
+                            'date' => ''
+                        ]];
+                    }
+                    $matIndex = 0;
+                    foreach ($materials as $mat): ?>
+                    <tr>
+                        <td><input type="text" name="materials[<?= $matIndex ?>][material_name]" class="border rounded px-2 py-1 w-full" value="<?= htmlspecialchars($mat['material_name']) ?>" required></td>
+                        <td><input type="number" name="materials[<?= $matIndex ?>][rate]" class="border rounded px-2 py-1 w-full rate" step="0.01" min="0" value="<?= htmlspecialchars($mat['rate']) ?>" required></td>
+                        <td><input type="number" name="materials[<?= $matIndex ?>][quantity]" class="border rounded px-2 py-1 w-full quantity" step="0.01" min="0" value="<?= htmlspecialchars($mat['quantity']) ?>" required></td>
+                        <td><input type="number" name="materials[<?= $matIndex ?>][total_amount]" class="border rounded px-2 py-1 w-full total_amount" step="0.01" min="0" value="<?= htmlspecialchars($mat['total_amount']) ?>" readonly required></td>
+                        <td><input type="date" name="materials[<?= $matIndex ?>][date]" class="border rounded px-2 py-1 w-full" value="<?= htmlspecialchars($mat['date']) ?>" required></td>
+                        <td><button type="button" class="remove-material bg-red-500 text-white px-2 py-1 rounded">Remove</button></td>
+                    </tr>
+                    <?php $matIndex++; endforeach; ?>
+                </tbody>
+            </table>
+            <button type="button" id="add-material" class="bg-blue-500 text-white px-4 py-2 rounded">Add Material</button>
+        </div>
+
         <div class="flex justify-end space-x-4">
             <a href="<?= base_url('customers') ?>" 
                class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
@@ -61,4 +103,41 @@
             </button>
         </div>
     </form>
-</div> 
+</div>
+<script>
+let materialIndex = <?= isset($matIndex) ? $matIndex : 1 ?>;
+function recalcTotal(row) {
+    const rate = parseFloat(row.querySelector('.rate').value) || 0;
+    const qty = parseFloat(row.querySelector('.quantity').value) || 0;
+    row.querySelector('.total_amount').value = (rate * qty).toFixed(2);
+}
+document.getElementById('add-material').addEventListener('click', function() {
+    const tbody = document.getElementById('materials-body');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" name="materials[${materialIndex}][material_name]" class="border rounded px-2 py-1 w-full" required></td>
+        <td><input type="number" name="materials[${materialIndex}][rate]" class="border rounded px-2 py-1 w-full rate" step="0.01" min="0" required></td>
+        <td><input type="number" name="materials[${materialIndex}][quantity]" class="border rounded px-2 py-1 w-full quantity" step="0.01" min="0" required></td>
+        <td><input type="number" name="materials[${materialIndex}][total_amount]" class="border rounded px-2 py-1 w-full total_amount" step="0.01" min="0" readonly required></td>
+        <td><input type="date" name="materials[${materialIndex}][date]" class="border rounded px-2 py-1 w-full" required></td>
+        <td><button type="button" class="remove-material bg-red-500 text-white px-2 py-1 rounded">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+    materialIndex++;
+});
+document.getElementById('materials-body').addEventListener('input', function(e) {
+    if (e.target.classList.contains('rate') || e.target.classList.contains('quantity')) {
+        recalcTotal(e.target.closest('tr'));
+    }
+});
+document.getElementById('materials-body').addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-material')) {
+        const row = e.target.closest('tr');
+        if (document.querySelectorAll('#materials-body tr').length > 1) {
+            row.remove();
+        }
+    }
+});
+// Initial calculation for all rows
+Array.from(document.querySelectorAll('#materials-body tr')).forEach(recalcTotal);
+</script> 

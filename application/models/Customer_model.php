@@ -53,11 +53,55 @@ class Customer_model extends CI_Model {
         return $this->db->where('id', $id)->delete('customers');
     }
 
+    public function add_materials($customer_id, $materials) {
+        foreach ($materials as $mat) {
+            $this->db->insert('customer_materials', [
+                'customer_id' => $customer_id,
+                'material_name' => $mat['material_name'],
+                'rate' => $mat['rate'],
+                'quantity' => $mat['quantity'],
+                'total_amount' => $mat['total_amount'],
+                'date' => $mat['date'],
+            ]);
+        }
+    }
+
+    public function update_materials($customer_id, $materials) {
+        $this->delete_materials($customer_id);
+        $this->add_materials($customer_id, $materials);
+    }
+
+    public function get_materials($customer_id) {
+        return $this->db->where('customer_id', $customer_id)->get('customer_materials')->result_array();
+    }
+
+    public function delete_materials($customer_id) {
+        $this->db->where('customer_id', $customer_id)->delete('customer_materials');
+    }
+
     public function get_customer_balance($customer_id) {
-        $this->db->select('SUM(CASE WHEN type = "credit" THEN amount ELSE -amount END) as balance');
+        // Sum of all materials
+        $this->db->select('SUM(total_amount) as material_balance');
         $this->db->where('customer_id', $customer_id);
-        $result = $this->db->get('transactions')->row();
-        return $result ? $result->balance : 0;
+        $material_result = $this->db->get('customer_materials')->row();
+        $material_balance = $material_result ? (float)$material_result->material_balance : 0.0;
+
+        // Sum of all payments (type = credit)
+        $this->db->select('SUM(amount) as total_payments');
+        $this->db->where('customer_id', $customer_id);
+        $this->db->where('type', 'credit');
+        $payment_result = $this->db->get('transactions')->row();
+        $total_payments = $payment_result ? (float)$payment_result->total_payments : 0.0;
+
+        // Sum of all charges (type = debit)
+        $this->db->select('SUM(amount) as total_charges');
+        $this->db->where('customer_id', $customer_id);
+        $this->db->where('type', 'debit');
+        $charge_result = $this->db->get('transactions')->row();
+        $total_charges = $charge_result ? (float)$charge_result->total_charges : 0.0;
+
+        // Balance = materials - payments + charges
+        return $material_balance - $total_payments + $total_charges;
     }
 
     public function get_customer_transactions($customer_id, $limit = 10, $offset = 0) {

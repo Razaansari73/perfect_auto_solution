@@ -160,4 +160,8 @@ class Vehicle_model extends CI_Model {
             'vehicle_counts' => $vehicle_counts
         );
     }
+
+    public function get_all_vehicles() {
+        return $this->db->order_by('id', 'DESC')->get('vehicles')->result_array();
+    }
 } 

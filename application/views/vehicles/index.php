@@ -70,21 +70,6 @@
     </form>
 </div>
 
-<!-- Search and Rows Per Page -->
-<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2 gap-2">
-    <div class="flex items-center gap-2">
-        <input id="search" type="text" class="border rounded px-3 py-2 w-64" placeholder="Search by vehicle number, customer, or mobile">
-    </div>
-    <div>
-        <select id="rows-per-page" class="border rounded px-2 py-2">
-            <option value="10">10 / page</option>
-            <option value="25">25 / page</option>
-            <option value="50">50 / page</option>
-            <option value="100">100 / page</option>
-        </select>
-    </div>
-</div>
-
 <!-- Vehicle Table -->
 <div class="bg-white shadow rounded-lg overflow-x-auto">
     <table class="min-w-full divide-y divide-gray-200" id="vehicles-table">
@@ -102,12 +87,108 @@
             </tr>
         </thead>
         <tbody id="vehicles-tbody">
-            <!-- AJAX loaded rows -->
+            <?php foreach ($vehicles as $vehicle): ?>
+                <tr>
+                    <td><?= $vehicle['id'] ?></td>
+                    <td><?= htmlspecialchars($vehicle['vehicle_type']) ?></td>
+                    <td><?= htmlspecialchars($vehicle['vehicle_number']) ?></td>
+                    <td><?= htmlspecialchars($vehicle['customer_name']) ?></td>
+                    <td><?= htmlspecialchars($vehicle['mobile_number']) ?></td>
+                    <td><?= number_format($vehicle['amount'], 2) ?></td>
+                    <td><?= htmlspecialchars($vehicle['payment_status']) ?></td>
+                    <td><?= htmlspecialchars($vehicle['entry_date']) ?></td>
+                    <td>
+                        <button class="btn-edit bg-green-500 text-white px-2 py-1 rounded" data-id="<?= $vehicle['id'] ?>">Edit</button>
+                        <button class="btn-delete bg-red-500 text-white px-2 py-1 rounded" data-id="<?= $vehicle['id'] ?>">Delete</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
-<!-- Pagination -->
-<div id="pagination" class="mt-4 flex justify-end"></div>
+
+<!-- DataTables CSS/JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#vehicles-table').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
+        info: true,
+        responsive: true,
+        lengthMenu: [10, 25, 50, 100],
+        pageLength: 10
+    });
+
+    // Add vehicle form submit (AJAX)
+    $('#add-vehicle-form').on('submit', function(e) {
+        e.preventDefault();
+        $.post('<?= base_url('vehicles/ajax_add') ?>', $(this).serialize(), function(res) {
+            if (res.success) {
+                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+                $('#add-vehicle-form')[0].reset();
+                location.reload(); // Reload to update table
+            } else {
+                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+            }
+        }, 'json');
+    });
+
+    // AJAX Delete
+    $('#vehicles-tbody').on('click', '.btn-delete', function() {
+        if (!confirm('Are you sure you want to delete this vehicle?')) return;
+        var id = $(this).data('id');
+        $.post('<?= base_url('vehicles/ajax_delete') ?>', {id: id}, function(res) {
+            if (res.success) {
+                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+                location.reload();
+            } else {
+                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+            }
+        }, 'json');
+    });
+
+    // AJAX Edit: Open modal and fill form
+    $('#vehicles-tbody').on('click', '.btn-edit', function() {
+        var id = $(this).data('id');
+        $.get('<?= base_url('vehicles/ajax_get_vehicle') ?>', {id: id}, function(res) {
+            if (res.success) {
+                $('#edit-id').val(res.vehicle.id);
+                $('#edit-vehicle_type').val(res.vehicle.vehicle_type);
+                $('#edit-vehicle_number').val(res.vehicle.vehicle_number);
+                $('#edit-customer_name').val(res.vehicle.customer_name);
+                $('#edit-mobile_number').val(res.vehicle.mobile_number);
+                $('#edit-amount').val(res.vehicle.amount);
+                $('#edit-payment_status').val(res.vehicle.payment_status);
+                $('#edit-entry_date').val(res.vehicle.entry_date);
+                $('#edit-modal').show();
+            } else {
+                alert(res.message);
+            }
+        }, 'json');
+    });
+
+    // AJAX Edit: Submit form
+    $('#edit-vehicle-form').on('submit', function(e) {
+        e.preventDefault();
+        $.post('<?= base_url('vehicles/ajax_update') ?>', $(this).serialize(), function(res) {
+            if (res.success) {
+                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+                $('#edit-modal').hide();
+                location.reload();
+            } else {
+                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
+            }
+        }, 'json');
+    });
+
+    // Initial collapse state
+    $('#add-vehicle-form').hide();
+});
+</script>
 
 <!-- Edit Vehicle Modal -->
 <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 hidden">
@@ -161,112 +242,5 @@
         </form>
     </div>
 </div>
-
-<script>
-let currentPage = 1;
-
-function loadVehicles(page = 1) {
-    const search = $('#search').val();
-    const limit = $('#rows-per-page').val();
-    currentPage = page;
-    $.get('<?= base_url('vehicles/ajax_list') ?>', { page, limit, search }, function(res) {
-        $('#vehicles-tbody').html(res.table);
-        $('#pagination').html(res.pagination);
-    }, 'json');
-}
-
-$(document).ready(function() {
-    // Initial load
-    loadVehicles();
-
-    // Add vehicle form submit
-    $('#add-vehicle-form').on('submit', function(e) {
-        e.preventDefault();
-        $.post('<?= base_url('vehicles/ajax_add') ?>', $(this).serialize(), function(res) {
-            if (res.success) {
-                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-                $('#add-vehicle-form')[0].reset();
-                loadVehicles(1);
-            } else {
-                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-            }
-        }, 'json');
-    });
-
-    // Search
-    $('#search').on('input', function() {
-        loadVehicles(1);
-    });
-
-    // Rows per page
-    $('#rows-per-page').on('change', function() {
-        loadVehicles(1);
-    });
-
-    // Pagination click (delegated)
-    $('#pagination').on('click', 'button', function() {
-        const page = $(this).data('page');
-        if (page) {
-            loadVehicles(page);
-        }
-    });
-
-    // Clear flash message on input
-    $('#add-vehicle-form input, #add-vehicle-form select').on('input change', function() {
-        $('#flash-message').html('');
-    });
-
-    // Initial collapse state
-    $('#add-vehicle-form').hide();
-
-    // AJAX Delete
-    $('#vehicles-tbody').on('click', '.btn-delete', function() {
-        if (!confirm('Are you sure you want to delete this vehicle?')) return;
-        var id = $(this).data('id');
-        $.post('<?= base_url('vehicles/ajax_delete') ?>', {id: id}, function(res) {
-            if (res.success) {
-                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-                loadVehicles(currentPage);
-            } else {
-                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-            }
-        }, 'json');
-    });
-
-    // AJAX Edit: Open modal and fill form
-    $('#vehicles-tbody').on('click', '.btn-edit', function() {
-        var id = $(this).data('id');
-        $.get('<?= base_url('vehicles/ajax_get_vehicle') ?>', {id: id}, function(res) {
-            if (res.success) {
-                $('#edit-id').val(res.vehicle.id);
-                $('#edit-vehicle_type').val(res.vehicle.vehicle_type);
-                $('#edit-vehicle_number').val(res.vehicle.vehicle_number);
-                $('#edit-customer_name').val(res.vehicle.customer_name);
-                $('#edit-mobile_number').val(res.vehicle.mobile_number);
-                $('#edit-amount').val(res.vehicle.amount);
-                $('#edit-payment_status').val(res.vehicle.payment_status);
-                $('#edit-entry_date').val(res.vehicle.entry_date);
-                $('#edit-modal').show();
-            } else {
-                alert(res.message);
-            }
-        }, 'json');
-    });
-
-    // AJAX Edit: Submit form
-    $('#edit-vehicle-form').on('submit', function(e) {
-        e.preventDefault();
-        $.post('<?= base_url('vehicles/ajax_update') ?>', $(this).serialize(), function(res) {
-            if (res.success) {
-                $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-                $('#edit-modal').hide();
-                loadVehicles(currentPage);
-            } else {
-                $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
-            }
-        }, 'json');
-    });
-});
-</script>
 
 <?php $this->load->view('templates/footer'); ?> 

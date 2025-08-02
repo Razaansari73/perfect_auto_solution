@@ -170,28 +170,57 @@
   <div class="side-image"></div>
   <div class="form-box">
     <h2>PERFECT MANAGEMENT</h2>
-    <form action="<?= base_url('auth/validate_login') ?>" method="POST" id="loginForm">
-      <div class="input-box">
-        <label>Email</label>
-        <input type="email" name="email" required placeholder="Enter your email" 
-               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-               oninput="validateForm()" id="emailInput">
-        <small class="error-message" id="emailError"></small>
-      </div>
-      <div class="input-box">
-        <label>Password</label>
-        <div class="password-wrapper">
+    <form action="<?= base_url('auth/login') ?>" method="POST" id="loginForm">
+    <?php if ($this->session->flashdata('success')): ?>
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline"><?= $this->session->flashdata('success') ?></span>
+                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($this->session->flashdata('error')): ?>
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline"><?= $this->session->flashdata('error') ?></span>
+                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        <?php endif; ?>
+
+        <form class="mt-8 space-y-6" method="POST">
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div class="input-box">
+                    <label for="email" class="sr-only">Email address</label>
+                    <input id="email" name="email" type="email" required 
+                           class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" 
+                           placeholder="Email address">
+                </div>
+                <div class="input-box">
+                   <div class="password-wrapper">
           <input type="password" id="password" name="password" required 
-                 placeholder="Enter your password" minlength="8"
-                 oninput="validateForm()">
+                 placeholder="Enter your password"
+                 >
           <span onclick="togglePassword()" id="toggleIcon">👁️</span>
         </div>
-        <small class="error-message" id="passwordError"></small>
-      </div>
-      <button type="submit" class="login-btn" id="loginBtn" disabled>Login</button>
-      <div class="register">
-        <!-- Don't have an account? <a href="<?= base_url('auth/register') ?>">Register here</a> -->
-      </div>
+                </div>
+            </div>
+
+            <div class="input-box">
+              <button type="submit" class="login-btn" id="loginBtn">Login</button>
+            </div>
+<!-- 
+            <div class="text-center">
+                <p class="text-sm text-gray-600">
+                    Don't have an account? 
+                    <a href="<?= base_url('register') ?>" class="font-medium text-blue-600 hover:text-blue-500">
+                        Register here
+                    </a>
+                </p>
+            </div> -->
+        </form>
+    </div>
     </form>
   </div>
 </div>
@@ -217,58 +246,58 @@
   }
 
   // Validate password (minimum 8 characters)
-  function validatePassword(password) {
-    return password.length >= 8;
-  }
+  // function validatePassword(password) {
+  //   return password.length >= 8;
+  // }
 
   // Validate entire form and enable/disable login button
-  function validateForm() {
-    const emailInput = document.getElementById('emailInput');
-    const passwordInput = document.getElementById('password');
-    const loginBtn = document.getElementById('loginBtn');
-    const emailError = document.getElementById('emailError');
-    const passwordError = document.getElementById('passwordError');
+  // function validateForm() {
+  //   const emailInput = document.getElementById('emailInput');
+  //   const passwordInput = document.getElementById('password');
+  //   const loginBtn = document.getElementById('loginBtn');
+  //   const emailError = document.getElementById('emailError');
+  //   const passwordError = document.getElementById('passwordError');
     
-    // Validate email
-    const isEmailValid = validateEmail(emailInput.value);
-    if (!isEmailValid && emailInput.value) {
-      emailError.textContent = 'Please enter a valid email address (e.g., user@example.com)';
-      emailError.style.display = 'block';
-      emailInput.style.border = '1px solid #ff6b6b';
-    } else {
-      emailError.style.display = 'none';
-      emailInput.style.border = 'none';
-    }
+  //   // Validate email
+  //   const isEmailValid = validateEmail(emailInput.value);
+  //   if (!isEmailValid && emailInput.value) {
+  //     emailError.textContent = 'Please enter a valid email address (e.g., user@example.com)';
+  //     emailError.style.display = 'block';
+  //     emailInput.style.border = '1px solid #ff6b6b';
+  //   } else {
+  //     emailError.style.display = 'none';
+  //     emailInput.style.border = 'none';
+  //   }
     
-    // Validate password
-    const isPasswordValid = validatePassword(passwordInput.value);
-    if (!isPasswordValid && passwordInput.value) {
-      passwordError.textContent = 'Password must be at least 8 characters';
-      passwordError.style.display = 'block';
-      passwordInput.style.border = '1px solid #ff6b6b';
-    } else {
-      passwordError.style.display = 'none';
-      passwordInput.style.border = 'none';
-    }
+  //   // Validate password
+  //   const isPasswordValid = validatePassword(passwordInput.value);
+  //   if (!isPasswordValid && passwordInput.value) {
+  //     passwordError.textContent = 'Password must be at least 8 characters';
+  //     passwordError.style.display = 'block';
+  //     passwordInput.style.border = '1px solid #ff6b6b';
+  //   } else {
+  //     passwordError.style.display = 'none';
+  //     passwordInput.style.border = 'none';
+  //   }
     
-    // Enable/disable login button
-    loginBtn.disabled = !(isEmailValid && isPasswordValid && emailInput.value && passwordInput.value);
-  }
+  //   // Enable/disable login button
+  //   loginBtn.disabled = !(isEmailValid && isPasswordValid && emailInput.value && passwordInput.value);
+  // }
 
   // Form submission validation
-  document.getElementById('loginForm').addEventListener('submit', function(e) {
-    const emailInput = document.getElementById('emailInput');
-    const passwordInput = document.getElementById('password');
+  // document.getElementById('loginForm').addEventListener('submit', function(e) {
+  //   const emailInput = document.getElementById('emailInput');
+  //   const passwordInput = document.getElementById('password');
     
-    if (!validateEmail(emailInput.value) || !validatePassword(passwordInput.value)) {
-      e.preventDefault();
-      validateForm(); // Show error messages
-    }
-  });
+  //   if (!validateEmail(emailInput.value) || !validatePassword(passwordInput.value)) {
+  //     e.preventDefault();
+  //     // validateForm(); // Show error messages
+  //   }
+  // });
 
   // Initial validation check
   document.addEventListener('DOMContentLoaded', function() {
-    validateForm();
+    // validateForm();
     
     // Add event listeners for better real-time validation
     document.getElementById('emailInput').addEventListener('blur', validateForm);

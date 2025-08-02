@@ -1,121 +1,261 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?> - Perfect Management</title>
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- jQuery CDN -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(270deg, #1e1e2f, #2b2b44, #4b4b6a, #1e1e2f);
+      background-size: 800% 800%;
+      animation: gradientAnimation 20s ease infinite;
+      overflow: hidden;
+    }
+
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      display: flex;
+      width: 900px;
+      max-width: 95%;
+      background-color: rgba(26, 26, 46, 0.85);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    .side-image {
+      flex: 1;
+      background: url('https://cdn1.expresscomputer.in/wp-content/uploads/2023/01/09194651/EC_Digital_Research_Growth_750.jpg') center center;
+      background-size: cover;
+      filter: brightness(0.85);
+    }
+
+    .form-box {
+      flex: 1;
+      padding: 40px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .form-box h2 {
+      font-size: 28px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .input-box {
+      margin-bottom: 20px;
+    }
+
+    .input-box label {
+      display: block;
+      margin-bottom: 6px;
+      color: #cfcfcf;
+      font-weight: 600;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2a2a40;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 40px;
+    }
+
+    .password-wrapper span {
+      position: absolute;
+      right: 10px;
+      top: 12px;
+      cursor: pointer;
+      color: #bbb;
+      user-select: none;
+    }
+
+    .strength-meter {
+      height: 8px;
+      width: 100%;
+      background: #444;
+      border-radius: 8px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: red;
+      transition: width 0.3s ease, background-color 0.3s ease;
+      border-radius: 8px;
+    }
+
+    .strength-text {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #ccc;
+      font-weight: 600;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #6c5ce7;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .login-btn:hover {
+      background-color: #5a4ecf;
+    }
+
+    .register {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .register a {
+      color: #9b89ff;
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column-reverse;
+      }
+
+      .side-image {
+        height: 200px;
+      }
+    }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center py-12">
-    <div class="max-w-md w-full space-y-8">
-        <div class="text-center">
-            <div class="mx-auto h-12 w-12 bg-blue-600 rounded-full flex items-center justify-center">
-                <i class="fas fa-car text-white text-xl"></i>
-            </div>
-            <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
-                Perfect Management
-            </h2>
-            <p class="mt-2 text-sm text-gray-600">
-                Create your account
-            </p>
+<body>
+
+<div class="container">
+  <div class="side-image"></div>
+  <div class="form-box">
+    <h2>PERFECT MANAGEMENT</h2>
+    <form action="<?= base_url('auth/save_user') ?>" method="POST" novalidate>
+      <div class="input-box">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Enter your name" />
+      </div>
+      <div class="input-box">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="Enter your email" />
+      </div>
+      <div class="input-box">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            placeholder="Create password"
+            autocomplete="new-password"
+          />
+          <span onclick="togglePassword()" id="toggleIcon">👁️</span>
         </div>
+        <div class="strength-meter">
+          <div class="strength-meter-fill" id="strengthFill"></div>
+        </div>
+        <div class="strength-text" id="strengthText">Password strength: </div>
+      </div>
+      <button type="submit" class="login-btn">Register</button>
+      <div class="register">
+        Already have an account? <a href="<?= base_url('auth/login') ?>">Login here</a>
+      </div>
+    </form>
+  </div>
+</div>
 
-        <!-- Flash messages -->
-        <?php if ($this->session->flashdata('success')): ?>
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline"><?= $this->session->flashdata('success') ?></span>
-                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        <?php endif; ?>
+<script>
+  function togglePassword() {
+    const pass = document.getElementById("password");
+    const icon = document.getElementById("toggleIcon");
+    if (pass.type === "password") {
+      pass.type = "text";
+      icon.textContent = "🙈";
+    } else {
+      pass.type = "password";
+      icon.textContent = "👁️";
+    }
+  }
 
-        <?php if ($this->session->flashdata('error')): ?>
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline"><?= $this->session->flashdata('error') ?></span>
-                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        <?php endif; ?>
+  const passwordInput = document.getElementById("password");
+  const strengthFill = document.getElementById("strengthFill");
+  const strengthText = document.getElementById("strengthText");
 
-        <!-- Validation errors -->
-        <?php if (validation_errors()): ?>
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                <?= validation_errors() ?>
-                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        <?php endif; ?>
+  passwordInput.addEventListener("input", function () {
+    const val = passwordInput.value;
+    let strength = 0;
 
-        <form class="mt-8 space-y-6" method="POST">
-            <div class="space-y-4">
-                <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
-                    <input id="name" name="name" type="text" required 
-                           value="<?= set_value('name') ?>"
-                           class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
-                           placeholder="Enter your full name">
-                </div>
-                
-                <div>
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                    <input id="email" name="email" type="email" required 
-                           value="<?= set_value('email') ?>"
-                           class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
-                           placeholder="Enter your email">
-                </div>
-                
-                <div>
-                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-                    <input id="password" name="password" type="password" required 
-                           class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
-                           placeholder="Enter your password">
-                </div>
-                
-                <div>
-                    <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
-                    <input id="confirm_password" name="confirm_password" type="password" required 
-                           class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" 
-                           placeholder="Confirm your password">
-                </div>
-            </div>
+    if (val.length >= 8) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[a-z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    if (/[\W]/.test(val)) strength++;
 
-            <div>
-                <button type="submit" 
-                        class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                        <i class="fas fa-user-plus"></i>
-                    </span>
-                    Create Account
-                </button>
-            </div>
+    switch (strength) {
+      case 0:
+      case 1:
+        strengthFill.style.width = "20%";
+        strengthFill.style.backgroundColor = "red";
+        strengthText.textContent = "Password strength: Very Weak";
+        break;
+      case 2:
+        strengthFill.style.width = "40%";
+        strengthFill.style.backgroundColor = "orange";
+        strengthText.textContent = "Password strength: Weak";
+        break;
+      case 3:
+        strengthFill.style.width = "60%";
+        strengthFill.style.backgroundColor = "yellow";
+        strengthText.textContent = "Password strength: Medium";
+        break;
+      case 4:
+        strengthFill.style.width = "80%";
+        strengthFill.style.backgroundColor = "#9acd32";
+        strengthText.textContent = "Password strength: Strong";
+        break;
+      case 5:
+        strengthFill.style.width = "100%";
+        strengthFill.style.backgroundColor = "limegreen";
+        strengthText.textContent = "Password strength: Very Strong";
+        break;
+    }
+  });
+</script>
 
-            <div class="text-center">
-                <p class="text-sm text-gray-600">
-                    Already have an account? 
-                    <a href="<?= base_url('login') ?>" class="font-medium text-blue-600 hover:text-blue-500">
-                        Sign in here
-                    </a>
-                </p>
-            </div>
-        </form>
-    </div>
-
-    <script>
-        // Auto-hide flash messages after 5 seconds
-        setTimeout(function() {
-            $('.bg-green-100, .bg-red-100').fadeOut();
-        }, 5000);
-    </script>
 </body>
-</html> 
+</html>

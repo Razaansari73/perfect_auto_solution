@@ -6,10 +6,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
-	'database' => 'perfect_management',
+	'hostname' => 'sql12.freesqldatabase.com',
+	'username' => 'sql12792863',
+	'password' => 'CjNxywynv8',
+	'database' => 'sql12792863',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
@@ -24,4 +24,5 @@ $db['default'] = array(
 	'stricton' => FALSE,
 	'failover' => array(),
 	'save_queries' => TRUE
-); 
+);
+

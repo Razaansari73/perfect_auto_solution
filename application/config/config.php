@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 $config['base_url'] = 'http://localhost/perfect_auto_solution/index.php/';
+$config['assets_url'] = 'http://localhost/perfect_auto_solution/assets/';
 
 $config['index_page'] = '';
 

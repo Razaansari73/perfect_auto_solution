@@ -19,16 +19,58 @@
     
     <style>
         .sidebar {
-            transition: transform 0.3s ease;
+            transition: all 0.3s ease;
+            width: 16rem; /* 64 */
+        }
+        .sidebar.collapsed {
+            width: 4rem; /* 16 */
+        }
+        .sidebar.collapsed .ml-3 {
+            display: none;
+        }
+        .sidebar.collapsed .space-y-2 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sidebar.collapsed .space-y-2 a {
+            margin: 20px 0px;
+            font-size: 20px;
+        }
+        #main-content {
+            transition: margin-left 0.3s ease;
+            margin-left: 16rem; /* 64 */
+        }
+        #main-content.collapsed {
+            margin-left: 4rem; /* 16 */
         }
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.open {
-                transform: translateX(0);
-            }
-        }
+    .sidebar {
+        transform: translateX(-100%);
+        width: 16rem;
+        z-index: 9999;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar.collapsed {
+        /* Don't collapse sidebar on mobile (override) */
+        width: 16rem;
+    }
+    .sidebar.collapsed.open {
+        transform: translateX(0);
+    }
+    #main-content,
+    #main-content.collapsed {
+        margin-left: 0 !important;
+    }
+}
+
     </style>
 </head>
 <body class="bg-gray-100">
@@ -40,12 +82,12 @@ if ($logged_in):
     <!-- Sidebar -->
     <div id="sidebar" class="sidebar fixed top-0 left-0 h-full w-64 bg-blue-800 text-white z-50">
         <div class="p-4">
-            <h1 class="text-xl font-bold mb-8">
+            <!-- <h1 class="text-xl font-bold mb-8">
                 <i class="fas fa-car me-2"></i>
                 Perfect Management
-            </h1>
+            </h1> -->
             
-            <nav class="space-y-2">
+            <nav class="space-y-2" style="margin-top: 55px;">
                 <a href="<?= base_url('dashboard') ?>" class="flex items-center px-4 py-2 rounded hover:bg-blue-700 transition-colors <?= $active_page == 'dashboard' ? 'bg-blue-700' : '' ?>">
                     <i class="fas fa-tachometer-alt w-5"></i>
                     <span class="ml-3">Dashboard</span>
@@ -91,12 +133,12 @@ if ($logged_in):
     </div>
 
     <!-- Mobile menu button -->
-    <button id="mobile-menu-btn" class="md:hidden fixed top-4 left-4 z-50 bg-blue-800 text-white p-2 rounded">
+    <button id="sidebar-toggle-btn" class="fixed top-4 left-4 z-50 bg-blue-800 text-white p-2 rounded">
         <i class="fas fa-bars"></i>
     </button>
 
     <!-- Main content -->
-    <div id="main-content" class="md:ml-64 min-h-screen">
+    <div id="main-content" class="min-h-screen">
         <!-- Top navigation -->
         <nav class="bg-white shadow-sm border-b">
             <div class="px-4 py-3">
@@ -140,3 +182,48 @@ if ($logged_in):
     <div class="min-h-screen">
         <div class="p-4">
 <?php endif; ?> 
+
+<script>
+    $(document).ready(function() {
+    // Track collapsed state for desktop
+    let collapsed = localStorage.getItem('sidebar-collapsed') === 'true';
+
+    function applyDesktopState() {
+        if ($(window).width() > 768) {
+            $('#sidebar').toggleClass('collapsed', collapsed);
+            $('#main-content').toggleClass('collapsed', collapsed);
+        }
+    }
+
+    // Initial state for desktop
+    applyDesktopState();
+
+    // Sidebar toggle button
+    $('#sidebar-toggle-btn').click(function() {
+        if ($(window).width() <= 768) {
+            // Toggle sidebar visibility for mobile
+            $('#sidebar').toggleClass('open');
+        } else {
+            // Toggle collapse for desktop
+            collapsed = !collapsed;
+            localStorage.setItem('sidebar-collapsed', collapsed);
+            applyDesktopState();
+        }
+    });
+
+    // Reapply state on resize
+    $(window).resize(function() {
+        applyDesktopState();
+    });
+});
+// Close sidebar on mobile when clicking outside
+$(document).mouseup(function(e) {
+    if ($(window).width() <= 768) {
+        let $sidebar = $('#sidebar');
+        if (!$sidebar.is(e.target) && $sidebar.has(e.target).length === 0 && $sidebar.hasClass('open')) {
+            $sidebar.removeClass('open');
+        }
+    }
+});
+
+</script>

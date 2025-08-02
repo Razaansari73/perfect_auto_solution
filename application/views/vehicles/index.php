@@ -87,7 +87,9 @@
             </tr>
         </thead>
         <tbody id="vehicles-tbody">
-            <?php foreach ($vehicles as $vehicle): ?>
+            <?php 
+            
+            foreach ($vehicles as $vehicle): ?>
                 <tr>
                     <td><?= $vehicle['id'] ?></td>
                     <td><?= htmlspecialchars($vehicle['vehicle_type']) ?></td>
@@ -108,9 +110,11 @@
 </div>
 
 <!-- DataTables CSS/JS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.css">
+
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.js"></script>
 <script>
 $(document).ready(function() {
     $('#vehicles-table').DataTable({
@@ -120,7 +124,8 @@ $(document).ready(function() {
         info: true,
         responsive: true,
         lengthMenu: [10, 25, 50, 100],
-        pageLength: 10
+        pageLength: 10,
+        order: [[0, 'desc']]
     });
 
     // Add vehicle form submit (AJAX)

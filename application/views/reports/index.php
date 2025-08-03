@@ -88,7 +88,7 @@
         <?php endif; ?>
         <?php if (!empty($results)): ?>
         <div class="bg-white shadow rounded-lg p-4">
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="min-w-full divide-y divide-gray-200" id="reports-table">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
@@ -102,9 +102,9 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    <?php foreach ($results as $row): ?>
+                    <?php $serial = 1; foreach ($results as $row): ?>
                         <tr>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['id']) ?></td>
+                            <td class="px-4 py-2 text-sm text-gray-900"><?= $serial++ ?></td>
                             <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['vehicle_type']) ?></td>
                             <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['vehicle_number']) ?></td>
                             <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['customer_name']) ?></td>
@@ -117,7 +117,7 @@
                 </tbody>
             </table>
             <!-- Pagination -->
-            <?php if ($total_pages > 1): ?>
+            <!-- <?php if ($total_pages > 1): ?>
             <div class="flex justify-between items-center mt-4">
                 <div class="text-sm text-gray-600">
                     Page <?= $current_page ?> of <?= $total_pages ?> (<?= $total_records ?> records)
@@ -130,11 +130,33 @@
                     <?php endfor; ?>
                 </div>
             </div>
-            <?php endif; ?>
+            <?php endif; ?> -->
         </div>
         <?php elseif (isset($results)): ?>
         <div class="bg-white shadow rounded-lg p-4 text-center text-gray-500">No records found.</div>
         <?php endif; ?>
     </div>
+
+    <!-- DataTables CSS/JS -->
+<link rel="stylesheet" href="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.css">
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#reports-table').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
+        info: true,
+        responsive: true,
+        lengthMenu: [10, 25, 50, 100],
+        pageLength: 10,
+    });
+});
+
+</script>
+
 </body>
 </html> 

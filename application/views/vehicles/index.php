@@ -88,10 +88,10 @@
         </thead>
         <tbody id="vehicles-tbody">
             <?php 
-            
+            $serial = 1; 
             foreach ($vehicles as $vehicle): ?>
                 <tr>
-                    <td><?= $vehicle['id'] ?></td>
+                    <td><?= $serial++ ?></td>
                     <td><?= htmlspecialchars($vehicle['vehicle_type']) ?></td>
                     <td><?= htmlspecialchars($vehicle['vehicle_number']) ?></td>
                     <td><?= htmlspecialchars($vehicle['customer_name']) ?></td>
@@ -125,7 +125,6 @@ $(document).ready(function() {
         responsive: true,
         lengthMenu: [10, 25, 50, 100],
         pageLength: 10,
-        order: [[0, 'desc']]
     });
 
     // Add vehicle form submit (AJAX)

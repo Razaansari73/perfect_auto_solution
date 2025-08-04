@@ -85,9 +85,9 @@
       transition: border 0.3s ease;
     }
 
-    .input-box input:invalid {
+    /* .input-box input:invalid {
       border: 1px solid #ff6b6b !important;
-    }
+    } */
 
     .error-message {
       color: #ff6b6b;
@@ -173,7 +173,7 @@
     <form action="<?= base_url('auth/login') ?>" method="POST" id="loginForm">
     <?php if ($this->session->flashdata('success')): ?>
             <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline"><?= $this->session->flashdata('success') ?></span>
+                <span class="block sm:inline" style="color: red;"><?= $this->session->flashdata('success') ?></span>
                 <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
                     <i class="fas fa-times"></i>
                 </button>

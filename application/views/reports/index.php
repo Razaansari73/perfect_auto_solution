@@ -6,9 +6,43 @@
     <title>Reports & Analytics</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Table styling */
+        #reports-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        #reports-table th {
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        #reports-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        #reports-table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        /* Pagination styling */
+        .pagination-link {
+            transition: all 0.2s;
+        }
+        
+        .pagination-link:hover {
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
-    <div class="container mx-auto py-8">
+    <div class="px-4 py-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
             <div class="flex items-center space-x-2 mb-4 md:mb-0">
                 <i class="fas fa-chart-bar text-blue-600 text-2xl"></i>
@@ -18,9 +52,9 @@
                 <form method="get" action="" class="flex items-center space-x-2">
                     <input type="text" name="search" placeholder="Search by vehicle number, r..." value="<?= isset($filters['search']) ? htmlspecialchars($filters['search']) : '' ?>" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" style="min-width:220px;">
                     <select name="limit" class="border border-gray-300 rounded px-2 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" onchange="this.form.submit()">
-                        <option value="10" <?= (isset($filters['limit']) && $filters['limit'] == 10) ? 'selected' : '' ?>>10 / pa</option>
-                        <option value="25" <?= (isset($filters['limit']) && $filters['limit'] == 25) ? 'selected' : '' ?>>25 / pa</option>
-                        <option value="50" <?= (isset($filters['limit']) && $filters['limit'] == 50) ? 'selected' : '' ?>>50 / pa</option>
+                        <option value="10" <?= (isset($filters['limit']) && $filters['limit'] == 10) ? 'selected' : '' ?>>10</option>
+                        <option value="25" <?= (isset($filters['limit']) && $filters['limit'] == 25) ? 'selected' : '' ?>>25</option>
+                        <option value="50" <?= (isset($filters['limit']) && $filters['limit'] == 50) ? 'selected' : '' ?>>50</option>
                     </select>
                     <input type="hidden" name="page" value="1">
                     <button type="submit" class="hidden"></button>
@@ -117,46 +151,83 @@
                 </tbody>
             </table>
             <!-- Pagination -->
-            <!-- <?php if ($total_pages > 1): ?>
-            <div class="flex justify-between items-center mt-4">
+            <?php if (isset($total_pages) && $total_pages > 1): ?>
+            <div class="flex justify-between items-center mt-6">
                 <div class="text-sm text-gray-600">
-                    Page <?= $current_page ?> of <?= $total_pages ?> (<?= $total_records ?> records)
+                    Showing <?= (($current_page - 1) * $per_page) + 1 ?> to <?= min($current_page * $per_page, $total_records) ?> of <?= $total_records ?> records
                 </div>
-                <div class="flex space-x-1">
-                    <?php for ($p = 1; $p <= $total_pages; $p++): ?>
-                        <a href="?<?= http_build_query(array_merge($filters, ['page' => $p])) ?>" class="px-3 py-1 rounded <?= $p == $current_page ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-blue-100' ?> text-sm font-medium">
-                            <?= $p ?>
+                <div class="flex items-center space-x-2">
+                    <!-- Previous Page -->
+                    <?php if ($current_page > 1): ?>
+                        <a href="?<?= http_build_query(array_merge($filters, ['page' => $current_page - 1])) ?>" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            <i class="fas fa-chevron-left mr-1"></i> Previous
                         </a>
-                    <?php endfor; ?>
+                    <?php endif; ?>
+                    
+                    <!-- Page Numbers -->
+                    <div class="flex space-x-1">
+                        <?php
+                        $start_page = max(1, $current_page - 2);
+                        $end_page = min($total_pages, $current_page + 2);
+                        
+                        if ($start_page > 1): ?>
+                            <a href="?<?= http_build_query(array_merge($filters, ['page' => 1])) ?>" 
+                               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                                1
+                            </a>
+                            <?php if ($start_page > 2): ?>
+                                <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        
+                        <?php for ($p = $start_page; $p <= $end_page; $p++): ?>
+                            <a href="?<?= http_build_query(array_merge($filters, ['page' => $p])) ?>" 
+                               class="px-3 py-2 text-sm font-medium rounded-md <?= $p == $current_page ? 'bg-blue-600 text-white' : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50' ?>">
+                                <?= $p ?>
+                            </a>
+                        <?php endfor; ?>
+                        
+                        <?php if ($end_page < $total_pages): ?>
+                            <?php if ($end_page < $total_pages - 1): ?>
+                                <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                            <?php endif; ?>
+                            <a href="?<?= http_build_query(array_merge($filters, ['page' => $total_pages])) ?>" 
+                               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                                <?= $total_pages ?>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <!-- Next Page -->
+                    <?php if ($current_page < $total_pages): ?>
+                        <a href="?<?= http_build_query(array_merge($filters, ['page' => $current_page + 1])) ?>" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Next <i class="fas fa-chevron-right ml-1"></i>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php endif; ?> -->
+            <?php endif; ?>
         </div>
         <?php elseif (isset($results)): ?>
         <div class="bg-white shadow rounded-lg p-4 text-center text-gray-500">No records found.</div>
         <?php endif; ?>
     </div>
 
-    <!-- DataTables CSS/JS -->
-<link rel="stylesheet" href="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.css">
-
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.js"></script>
-<script>
-$(document).ready(function() {
-    $('#reports-table').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
-        info: true,
-        responsive: true,
-        lengthMenu: [10, 25, 50, 100],
-        pageLength: 10,
+    <!-- jQuery for basic functionality -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        // Auto-submit form when limit changes
+        $('select[name="limit"]').on('change', function() {
+            $(this).closest('form').submit();
+        });
+        
+        // Add some basic table styling
+        $('#reports-table').addClass('w-full');
     });
-});
-
-</script>
+    </script>
 
 </body>
 </html> 

@@ -1,4 +1,4 @@
-name: 🚀 Auto Deploy to Hostinger
+name: Deploy to Hostinger
 
 on:
   push:
@@ -10,16 +10,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout code
-        uses: actions/checkout@v3
+    - name: Checkout code
+      uses: actions/checkout@v3
 
-      - name: 🚀 Deploy to Hostinger via SSH
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.HOSTINGER_HOST }}
-          username: ${{ secrets.HOSTINGER_USER }}
-          key: ${{ secrets.HOSTINGER_SSH_KEY }}
-          port: 65002
-          script: |
-            cd /home/u479232898/public_html
-            git pull origin main
+    - name: Upload files via SCP
+      uses: appleboy/scp-action@v0.1.4
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        password: ${{ secrets.PASSWORD }}
+        port: ${{ secrets.PORT }}
+        source: "./"
+        target: "/home/u479232898/public_html"
+        rm: true
+        strip_components: 1
+        exclude: |
+          .git*
+          .github*
+          node_modules
+          README.md

@@ -1,6 +1,5 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-// check console
 $config['base_url'] = 'http://localhost/perfect_auto_solution/index.php/';
 $config['assets_url'] = 'http://localhost/perfect_auto_solution/assets/';
 

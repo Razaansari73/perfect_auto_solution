@@ -138,11 +138,11 @@
                                        class="text-green-600 hover:text-green-900" title="Edit">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <a href="<?= base_url('customers/add_payment/' . $customer['id']) ?>" 
+                                    <a href="<?= base_url('customers/add_charge/' . $customer['id']) ?>" 
                                        class="text-green-600 hover:text-green-900" title="Add Payment">
                                         <i class="fas fa-plus-circle"></i>
                                     </a>
-                                    <a href="<?= base_url('customers/add_charge/' . $customer['id']) ?>" 
+                                    <a href="<?= base_url('customers/add_payment/' . $customer['id']) ?>" 
                                        class="text-orange-600 hover:text-orange-900" title="Add Charge">
                                         <i class="fas fa-minus-circle"></i>
                                     </a>

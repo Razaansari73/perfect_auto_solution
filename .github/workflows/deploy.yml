@@ -19,6 +19,7 @@ jobs:
           host: 145.79.210.227
           username: u479232898
           key: ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCylVmaxI28UcpRQkrEPp7Ldsfnaw0Ca+nMeKCfuUmUbf3e2TNvcSWdtUaVVK7knQ64hCxKp0zQoTxHUX0TGeitIWRJ9jY1MOBS0TCvmCG21UztaWpdu673eAuFXK6XB9iec4scrXWSmVkpakWhkIXCKr0x+Jodjv6JJpOTmtdgUIUFr1rFYuBq4P+t/B31ROyweVf7+WNBndc3NdxB5PXQhfGslnHI/vEx8Ib8hGA94/YkFjgIMUfXMt42VP27BNXKjDL2pnxZ9RVa9Kk/68KBbkBxCtcjGpiZjqfW/KzX9GQDzMMfzJbEvY8TsoKLG2sRNm+tUHiSZaNVCFI4EiAX0x8yAXxF1P2WjrC38DVKcrFojsNKlNxPn0/6MLKzFcnqiuqRLV5fAMGSVXj0+lkFqFWA1fAr76rfvtaPv7QTr+RV4xGZXm0zYm5/ILH6R27oLmiVJJZI01FJN49bBV/DHfwXiFNfw72DxZSCX5PK8NdXK3HDTVJ/elnDspzwfpZv5vQCK6cCilR5ChPVeXd30xVUH4q/M4YZ0KZ6vTXiFYjQAepWiIs4QzMc7tkprggKVdLBWIVnmfZbHeDVKhrK30w2E7kk660gyLOjjW/PWEEOtsGyxhkkpzsvILefoIDI8UjlU0um8lo25iG06a9VWC2LK1BIver65GaRPG8Nkw== github-hostinger-deploy
+					port: 65002 
           script: |
             cd ~/public_html/t
             git pull origin main

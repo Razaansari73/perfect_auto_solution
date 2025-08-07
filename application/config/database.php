@@ -6,10 +6,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
-	'database' => 'perfect_management',
+	'hostname' => '145.79.210.227',
+	'username' => 'u479232898_perfect',
+	'password' => 'Axxount$2025',
+	'database' => 'u479232898_perfect_dev',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

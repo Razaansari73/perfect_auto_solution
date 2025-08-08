@@ -1,38 +1,25 @@
-        </div>
-    </div>
-
-    <script>
-        // Mobile menu toggle
-        $('#mobile-menu-btn').click(function() {
-            $('#sidebar').toggleClass('open');
-        });
-
-        // Close sidebar when clicking outside on mobile
-        $(document).click(function(e) {
-            if ($(window).width() <= 768) {
-                if (!$(e.target).closest('#sidebar, #mobile-menu-btn').length) {
-                    $('#sidebar').removeClass('open');
-                }
-            }
-        });
-
-        // Update current time
-        function updateTime() {
-            const now = new Date();
-            const timeString = now.toLocaleTimeString();
-            $('#current-time').text(timeString);
-        }
+        </div> <!-- End of page content div -->
         
-        updateTime();
-        setInterval(updateTime, 1000);
-
-        // Auto-hide flash messages after 5 seconds
-        setTimeout(function() {
-            $('.bg-green-100, .bg-red-100').fadeOut();
-        }, 5000);
-
-        // API base URL
-        window.API_BASE_URL = '<?= base_url() ?>';
-    </script>
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 mt-auto">
+            <div class="px-4 py-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-center md:text-left mb-4 md:mb-0">
+                        <p class="text-sm text-gray-600">
+                            © <?= date('Y') ?> Perfect Auto Solution. All rights reserved.
+                        </p>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <p class="text-sm text-gray-600">
+                            Designed & Developed by 
+                            <a href="https://buildcodechain.com" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium transition-colors">
+                                BuildCodeChain
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div> <!-- End of main-content div -->
 </body>
-</html> 
+</html>

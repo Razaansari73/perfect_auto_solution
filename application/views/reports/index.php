@@ -1,64 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports & Analytics</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Table styling */
-        #reports-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
-        #reports-table th {
-            background-color: #f9fafb;
-            border-bottom: 2px solid #e5e7eb;
-            padding: 12px 16px;
-            text-align: left;
-            font-weight: 600;
-            color: #374151;
-        }
-        
-        #reports-table td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f3f4f6;
-        }
-        
-        #reports-table tbody tr:hover {
-            background-color: #f9fafb;
-        }
-        
-        /* Pagination styling */
-        .pagination-link {
-            transition: all 0.2s;
-        }
-        
-        .pagination-link:hover {
-            transform: translateY(-1px);
-        }
-    </style>
-</head>
-<body class="bg-gray-100 min-h-screen">
-    <div class="px-4 py-8">
+
+
+<style>
+    /* Table styling */
+    #reports-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    #reports-table th {
+        background-color: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+    }
+    
+    #reports-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    #reports-table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+    
+    /* Pagination styling */
+    .pagination-link {
+        transition: all 0.2s;
+    }
+    
+    .pagination-link:hover {
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="px-4 py-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
             <div class="flex items-center space-x-2 mb-4 md:mb-0">
                 <i class="fas fa-chart-bar text-blue-600 text-2xl"></i>
                 <h1 class="text-2xl font-bold text-gray-800">Reports & Analytics</h1>
             </div>
             <div class="flex items-center space-x-2">
-                <form method="get" action="" class="flex items-center space-x-2">
-                    <input type="text" name="search" placeholder="Search by vehicle number, r..." value="<?= isset($filters['search']) ? htmlspecialchars($filters['search']) : '' ?>" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" style="min-width:220px;">
-                    <select name="limit" class="border border-gray-300 rounded px-2 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" onchange="this.form.submit()">
-                        <option value="10" <?= (isset($filters['limit']) && $filters['limit'] == 10) ? 'selected' : '' ?>>10</option>
-                        <option value="25" <?= (isset($filters['limit']) && $filters['limit'] == 25) ? 'selected' : '' ?>>25</option>
-                        <option value="50" <?= (isset($filters['limit']) && $filters['limit'] == 50) ? 'selected' : '' ?>>50</option>
-                    </select>
-                    <input type="hidden" name="page" value="1">
-                    <button type="submit" class="hidden"></button>
-                </form>
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="search-input" placeholder="Search by vehicle number, customer..." value="<?= isset($filters['search']) ? htmlspecialchars($filters['search']) : '' ?>" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" style="min-width:220px;">
+                    <button type="button" id="search-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm">
+                        <i class="fas fa-search mr-1"></i> Search
+                    </button>
+                    <?php if (!empty($filters['search'])): ?>
+                        <button type="button" id="clear-search-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm">
+                            <i class="fas fa-times mr-1"></i> Clear
+                        </button>
+                    <?php endif; ?>
+                </div>
                 <a href="<?= site_url('reports/export_excel?' . http_build_query($filters ?? [])) ?>" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded flex items-center text-sm font-medium"><i class="fas fa-file-excel mr-2"></i>Export Excel</a>
                 <a href="<?= site_url('reports/export_pdf?' . http_build_query($filters ?? [])) ?>" class="bg-red-400 hover:bg-red-500 text-white px-4 py-2 rounded flex items-center text-sm font-medium"><i class="fas fa-file-pdf mr-2"></i>Export PDF</a>
             </div>
@@ -120,14 +114,11 @@
             </div>
         </div>
         <?php endif; ?>
-        <?php if (!empty($results)): ?>
         <div class="bg-white shadow rounded-lg p-4">
             <table class="min-w-full divide-y divide-gray-200" id="reports-table">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle Type</th>
                         <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
                         <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile</th>
                         <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
@@ -135,88 +126,162 @@
                         <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    <?php $serial = 1; foreach ($results as $row): ?>
+                <tbody id="reports-tbody" class="bg-white divide-y divide-gray-200">
+                    <?php if (empty($results)): ?>
                         <tr>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= $serial++ ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['vehicle_type']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['vehicle_number']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['customer_name']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['mobile_number']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900">₹<?= htmlspecialchars($row['amount']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['payment_status']) ?></td>
-                            <td class="px-4 py-2 text-sm text-gray-900"><?= date('d/m/Y', strtotime($row['entry_date'])) ?></td>
+                            <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                No reports found.
+                            </td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php else: ?>
+                        <?php foreach ($results as $row): ?>
+                            <tr>
+                                <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['vehicle_type']) ?></td>
+                                <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['customer_name']) ?></td>
+                                <td class="px-4 py-2 text-sm text-gray-900"><?= htmlspecialchars($row['mobile_number']) ?></td>
+                                <td class="px-4 py-2 text-sm text-gray-900"><strong>₹<?= number_format($row['amount'], 2) ?></strong></td>
+                                <td class="px-4 py-2 text-sm text-gray-900">
+                                    <span class="status-badge <?= $row['payment_status'] == 'Paid' ? 'status-paid' : 'status-unpaid' ?>">
+                                        <?= htmlspecialchars($row['payment_status']) ?>
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2 text-sm text-gray-900"><?= date('d/m/Y', strtotime($row['entry_date'])) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
-            <!-- Pagination -->
-            <?php if (isset($total_pages) && $total_pages > 1): ?>
-            <div class="flex justify-between items-center mt-6">
-                <div class="text-sm text-gray-600">
-                    Showing <?= (($current_page - 1) * $per_page) + 1 ?> to <?= min($current_page * $per_page, $total_records) ?> of <?= $total_records ?> records
-                </div>
-                <div class="flex items-center space-x-2">
-                    <!-- Previous Page -->
-                    <?php if ($current_page > 1): ?>
-                        <a href="?<?= http_build_query(array_merge($filters, ['page' => $current_page - 1])) ?>" 
-                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-                            <i class="fas fa-chevron-left mr-1"></i> Previous
-                        </a>
-                    <?php endif; ?>
-                    
-                    <!-- Page Numbers -->
-                    <div class="flex space-x-1">
-                        <?php
-                        $start_page = max(1, $current_page - 2);
-                        $end_page = min($total_pages, $current_page + 2);
-                        
-                        if ($start_page > 1): ?>
-                            <a href="?<?= http_build_query(array_merge($filters, ['page' => 1])) ?>" 
-                               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-                                1
-                            </a>
-                            <?php if ($start_page > 2): ?>
-                                <span class="px-3 py-2 text-sm text-gray-500">...</span>
-                            <?php endif; ?>
+            <!-- Pagination Container -->
+            <div class="pagination-container mt-6">
+                <?php if (isset($total_pages) && $total_pages > 1): ?>
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-600">
+                        Showing <?= (($current_page - 1) * $per_page) + 1 ?> to <?= min($current_page * $per_page, $total_records) ?> of <?= $total_records ?> records
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <!-- Previous Page -->
+                        <?php if ($current_page > 1): ?>
+                            <button class="pagination-btn px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" data-page="<?= $current_page - 1 ?>">
+                                <i class="fas fa-chevron-left mr-1"></i> Previous
+                            </button>
                         <?php endif; ?>
                         
-                        <?php for ($p = $start_page; $p <= $end_page; $p++): ?>
-                            <a href="?<?= http_build_query(array_merge($filters, ['page' => $p])) ?>" 
-                               class="px-3 py-2 text-sm font-medium rounded-md <?= $p == $current_page ? 'bg-blue-600 text-white' : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50' ?>">
-                                <?= $p ?>
-                            </a>
-                        <?php endfor; ?>
-                        
-                        <?php if ($end_page < $total_pages): ?>
-                            <?php if ($end_page < $total_pages - 1): ?>
-                                <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                        <!-- Page Numbers -->
+                        <div class="flex space-x-1">
+                            <?php
+                            $start_page = max(1, $current_page - 2);
+                            $end_page = min($total_pages, $current_page + 2);
+                            
+                            if ($start_page > 1): ?>
+                                <button class="pagination-btn px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" data-page="1">
+                                    1
+                                </button>
+                                <?php if ($start_page > 2): ?>
+                                    <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                                <?php endif; ?>
                             <?php endif; ?>
-                            <a href="?<?= http_build_query(array_merge($filters, ['page' => $total_pages])) ?>" 
-                               class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-                                <?= $total_pages ?>
-                            </a>
+                            
+                            <?php for ($p = $start_page; $p <= $end_page; $p++): ?>
+                                <button class="pagination-btn px-3 py-2 text-sm font-medium rounded-md <?= $p == $current_page ? 'bg-blue-600 text-white' : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50' ?>" data-page="<?= $p ?>">
+                                    <?= $p ?>
+                                </button>
+                            <?php endfor; ?>
+                            
+                            <?php if ($end_page < $total_pages): ?>
+                                <?php if ($end_page < $total_pages - 1): ?>
+                                    <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                                <?php endif; ?>
+                                <button class="pagination-btn px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" data-page="<?= $total_pages ?>">
+                                    <?= $total_pages ?>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                        
+                        <!-- Next Page -->
+                        <?php if ($current_page < $total_pages): ?>
+                            <button class="pagination-btn px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" data-page="<?= $current_page + 1 ?>">
+                                Next <i class="fas fa-chevron-right ml-1"></i>
+                            </button>
                         <?php endif; ?>
                     </div>
-                    
-                    <!-- Next Page -->
-                    <?php if ($current_page < $total_pages): ?>
-                        <a href="?<?= http_build_query(array_merge($filters, ['page' => $current_page + 1])) ?>" 
-                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-                            Next <i class="fas fa-chevron-right ml-1"></i>
-                        </a>
-                    <?php endif; ?>
                 </div>
+                <?php endif; ?>
             </div>
-            <?php endif; ?>
         </div>
-        <?php elseif (isset($results)): ?>
-        <div class="bg-white shadow rounded-lg p-4 text-center text-gray-500">No records found.</div>
-        <?php endif; ?>
     </div>
 
+    <style>
+    /* Status badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-paid {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-unpaid {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    </style>
+
+    <script>
+    $(document).ready(function() {
+        // Search functionality
+        $('#search-btn').on('click', function() {
+            loadReports(1);
+        });
+        
+        // Clear search functionality
+        $('#clear-search-btn').on('click', function() {
+            $('#search-input').val('');
+            loadReports(1);
+        });
+        
+        // Search on Enter key
+        $('#search-input').on('keypress', function(e) {
+            if (e.which == 13) {
+                loadReports(1);
+            }
+        });
+    });
+
+    // Function to load reports via AJAX
+    function loadReports(page) {
+        var search = $('#search-input').val();
+        var url = '<?= base_url('reports/ajax_list') ?>?page=' + page + '&limit=10';
+        if (search) {
+            url += '&search=' + encodeURIComponent(search);
+        }
+        
+        $.get(url, function(res) {
+            if (res.table) {
+                $('#reports-tbody').html(res.table);
+                if (res.pagination) {
+                    $('.pagination-container').html(res.pagination);
+                }
+            }
+        }, 'json');
+    }
+
+    // Pagination click handler
+    $(document).on('click', '.pagination-btn', function(e) {
+        e.preventDefault();
+        var page = $(this).data('page');
+        loadReports(page);
+    });
+    </script>
+
     <!-- jQuery for basic functionality -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
     $(document).ready(function() {
         // Auto-submit form when limit changes
@@ -229,5 +294,4 @@
     });
     </script>
 
-</body>
-</html> 
+ 

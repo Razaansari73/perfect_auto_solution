@@ -1,3 +1,5 @@
+
+
 <div class="bg-white rounded-lg shadow-md p-6">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-bold text-gray-800">Add New Customer</h2>
@@ -115,4 +117,6 @@ document.getElementById('materials-body').addEventListener('click', function(e) 
 });
 // Initial calculation
 recalcTotal(document.querySelector('#materials-body tr'));
-</script> 
+</script>
+
+ 

@@ -14,14 +14,33 @@ class Vehicles extends CI_Controller {
     }
 
     public function index() {
+        // Pagination parameters
+        $per_page = 10;
+        $current_page = $this->input->get('page') ? (int)$this->input->get('page') : 1;
+        $offset = ($current_page - 1) * $per_page;
+        
+        // Search filter
+        $search = $this->input->get('search') ?: '';
+        $filters = ['search' => $search];
+        
+        // Get vehicles with pagination
+        $data['vehicles'] = $this->vehicle_model->get_vehicles($per_page, $offset, $search);
+        $data['total_vehicles'] = $this->vehicle_model->count_vehicles($search);
+        $data['total_pages'] = ceil($data['total_vehicles'] / $per_page);
+        $data['current_page'] = $current_page;
+        $data['per_page'] = $per_page;
+        $data['filters'] = $filters;
+        
         $data['title'] = 'Vehicle Management';
         $data['active_page'] = 'vehicles';
         $data['user'] = [
             'name' => $this->session->userdata('user_name'),
             'email' => $this->session->userdata('user_email'),
         ];
-        $data['vehicles'] = $this->vehicle_model->get_all_vehicles();
+        
+        $this->load->view('templates/header', $data);
         $this->load->view('vehicles/index', $data);
+        $this->load->view('templates/footer');
     }
 
     // AJAX: Add vehicle
@@ -70,39 +89,59 @@ class Vehicles extends CI_Controller {
 
         // Table rows HTML
         $rows = '';
-        foreach ($vehicles as $v) {
-            $typeBadge = '<span class="px-2 py-1 rounded text-xs font-bold '.(
-                $v['vehicle_type']=='Car'?'bg-blue-100 text-blue-700':
-                ($v['vehicle_type']=='Bike'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700')
-            ).'">'.htmlspecialchars($v['vehicle_type']).'</span>';
-            $statusBadge = '<span class="px-2 py-1 rounded text-xs font-bold '.(
-                $v['payment_status']=='Paid'?'bg-green-200 text-green-800':'bg-red-200 text-red-800'
-            ).'">'.htmlspecialchars($v['payment_status']).'</span>';
-            $rows .= '<tr>
-                <td class="px-4 py-2">'.htmlspecialchars($v['id']).'</td>
-                <td class="px-4 py-2">'.$typeBadge.'</td>
-                <td class="px-4 py-2">'.htmlspecialchars($v['vehicle_number']).'</td>
-                <td class="px-4 py-2">'.htmlspecialchars($v['customer_name']).'</td>
-                <td class="px-4 py-2">'.htmlspecialchars($v['mobile_number']).'</td>
-                <td class="px-4 py-2 font-bold">&#8377; '.number_format($v['amount'],2).'</td>
-                <td class="px-4 py-2">'.$statusBadge.'</td>
-                <td class="px-4 py-2">'.date('d/m/Y', strtotime($v['entry_date'])).'</td>
-                <td class="px-4 py-2">
-                    <a href="javascript:void(0);" class="text-blue-600 hover:text-blue-900 btn-edit" data-id="'.htmlspecialchars($v['id']).'" title="Edit"><i class="fa fa-edit"></i></a>
-                    <a href="javascript:void(0);" class="text-red-600 hover:text-red-900 btn-delete" data-id="'.htmlspecialchars($v['id']).'" title="Delete"><i class="fa fa-trash"></i></a>
-                </td>
-            </tr>';
-        }
-        if (!$rows) {
-            $rows = '<tr><td colspan="9" class="text-center text-gray-500 py-4">No vehicles found.</td></tr>';
+        if (empty($vehicles)) {
+            $rows = '<tr><td colspan="9" class="px-6 py-4 text-center text-gray-500">No vehicles found.</td></tr>';
+        } else {
+            foreach ($vehicles as $v) {
+                $statusClass = $v['payment_status'] == 'Paid' ? 'status-paid' : 'status-unpaid';
+                $rows .= '<tr>
+                    <td>'.htmlspecialchars($v['id']).'</td>
+                    <td>'.htmlspecialchars($v['vehicle_type']).'</td>
+                    <td><strong>'.htmlspecialchars($v['vehicle_number']).'</strong></td>
+                    <td>'.htmlspecialchars($v['customer_name']).'</td>
+                    <td>'.htmlspecialchars($v['mobile_number']).'</td>
+                    <td><strong>₹'.number_format($v['amount'], 2).'</strong></td>
+                    <td>
+                        <span class="status-badge '.$statusClass.'">
+                            '.htmlspecialchars($v['payment_status']).'
+                        </span>
+                    </td>
+                    <td>'.date('d/m/Y', strtotime($v['entry_date'])).'</td>
+                    <td>
+                        <button class="action-btn edit btn-edit" data-id="'.htmlspecialchars($v['id']).'" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete btn-delete" data-id="'.htmlspecialchars($v['id']).'" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>';
+            }
         }
 
         // Pagination HTML
         $pagination = '';
         if ($total_pages > 1) {
-            for ($i = 1; $i <= $total_pages; $i++) {
-                $pagination .= '<button class="px-3 py-1 mx-1 rounded '.($i==$page?'bg-blue-600 text-white':'bg-gray-200').'" data-page="'.$i.'">'.$i.'</button>';
+            $pagination .= '<div class="flex justify-between items-center">';
+            $pagination .= '<div class="text-sm text-gray-700">';
+            $pagination .= 'Showing ' . (($page - 1) * $limit) + 1 . ' to ' . min($page * $limit, $total) . ' of ' . $total . ' results';
+            $pagination .= '</div>';
+            $pagination .= '<div class="flex space-x-2">';
+            
+            if ($page > 1) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page - 1).'">Previous</button>';
             }
+            
+            for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++) {
+                $activeClass = $i == $page ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50';
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium '.$activeClass.'" data-page="'.$i.'">'.$i.'</button>';
+            }
+            
+            if ($page < $total_pages) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page + 1).'">Next</button>';
+            }
+            
+            $pagination .= '</div></div>';
         }
 
         echo json_encode([

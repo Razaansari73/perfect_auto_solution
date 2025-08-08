@@ -308,4 +308,99 @@ class Customers extends CI_Controller {
         
         redirect('customers');
     }
+
+    // AJAX: List customers (table + pagination)
+    public function ajax_list() {
+        $page = $this->input->get('page') ?: 1;
+        $limit = $this->input->get('limit') ?: 10;
+        $search = $this->input->get('search') ?: '';
+        $offset = ($page - 1) * $limit;
+
+        $customers = $this->Customer_model->get_customers($limit, $offset, $search);
+        $total_customers = $this->Customer_model->count_customers($search);
+        $total_pages = ceil($total_customers / $limit);
+
+        // Get balance for each customer
+        foreach ($customers as &$customer) {
+            $customer['balance'] = $this->Customer_model->get_customer_balance($customer['id']);
+        }
+
+        // Table rows HTML
+        $rows = '';
+        if (empty($customers)) {
+            $rows = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No customers found.</td></tr>';
+        } else {
+            foreach ($customers as $customer) {
+                $balance = $customer['balance'];
+                $balanceClass = $balance > 0 ? 'text-red-600' : ($balance < 0 ? 'text-green-600' : 'text-gray-600');
+                $balanceText = $balance > 0 ? 'Owes ₹' . number_format($balance, 2) : 
+                             ($balance < 0 ? 'Credit ₹' . number_format(abs($balance), 2) : '₹0.00');
+                
+                $rows .= '<tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">'.htmlspecialchars($customer['customer_name']).'</div>
+                            '.($customer['address'] ? '<div class="text-sm text-gray-500">'.htmlspecialchars($customer['address']).'</div>' : '').'
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div>
+                            <div class="text-sm text-gray-900">'.htmlspecialchars($customer['mobile_number']).'</div>
+                            '.($customer['email'] ? '<div class="text-sm text-gray-500">'.htmlspecialchars($customer['email']).'</div>' : '').'
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-sm font-medium '.$balanceClass.'">'.$balanceText.'</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <a href="'.base_url('customers/edit/'.$customer['id']).'" class="text-green-600 hover:text-green-900" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="'.base_url('customers/add_charge/'.$customer['id']).'" class="text-green-600 hover:text-green-900" title="Add Payment">
+                                <i class="fas fa-plus-circle"></i>
+                            </a>
+                            <a href="'.base_url('customers/add_payment/'.$customer['id']).'" class="text-orange-600 hover:text-orange-900" title="Add Charge">
+                                <i class="fas fa-minus-circle"></i>
+                            </a>
+                            <a href="#" class="text-red-600 hover:text-red-900" onclick="showDeleteConfirm('.$customer['id'].', \''.htmlspecialchars($customer['customer_name']).'\')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>';
+            }
+        }
+
+        // Pagination HTML
+        $pagination = '';
+        if ($total_pages > 1) {
+            $pagination .= '<div class="flex justify-between items-center">';
+            $pagination .= '<div class="text-sm text-gray-700">';
+            $pagination .= 'Showing ' . (($page - 1) * $limit) + 1 . ' to ' . min($page * $limit, $total_customers) . ' of ' . $total_customers . ' results';
+            $pagination .= '</div>';
+            $pagination .= '<div class="flex space-x-2">';
+            
+            if ($page > 1) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page - 1).'">Previous</button>';
+            }
+            
+            for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++) {
+                $activeClass = $i == $page ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50';
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium '.$activeClass.'" data-page="'.$i.'">'.$i.'</button>';
+            }
+            
+            if ($page < $total_pages) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page + 1).'">Next</button>';
+            }
+            
+            $pagination .= '</div></div>';
+        }
+
+        echo json_encode([
+            'table' => $rows,
+            'pagination' => $pagination
+        ]);
+        exit;
+    }
 } 

@@ -98,4 +98,76 @@ class Reports extends CI_Controller {
         echo '</table>';
         exit;
     }
+
+    // AJAX: List reports (table + pagination)
+    public function ajax_list() {
+        $page = $this->input->get('page') ?: 1;
+        $limit = $this->input->get('limit') ?: 10;
+        $search = $this->input->get('search') ?: '';
+        $offset = ($page - 1) * $limit;
+        
+        $filters = [
+            'limit' => $limit,
+            'offset' => $offset,
+            'search' => $search
+        ];
+        
+        $data = $this->Reports_model->get_filtered($filters);
+        $results = isset($data['results']) ? $data['results'] : [];
+        $total_records = isset($data['summary']['total_records']) ? $data['summary']['total_records'] : 0;
+        $total_pages = ceil($total_records / $limit);
+
+        // Table rows HTML
+        $rows = '';
+        if (empty($results)) {
+            $rows = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No reports found.</td></tr>';
+        } else {
+            foreach ($results as $row) {
+                $statusClass = $row['payment_status'] == 'Paid' ? 'status-paid' : 'status-unpaid';
+                $rows .= '<tr>
+                    <td>'.htmlspecialchars($row['vehicle_type']).'</td>
+                    <td>'.htmlspecialchars($row['customer_name']).'</td>
+                    <td>'.htmlspecialchars($row['mobile_number']).'</td>
+                    <td><strong>₹'.number_format($row['amount'], 2).'</strong></td>
+                    <td>
+                        <span class="status-badge '.$statusClass.'">
+                            '.htmlspecialchars($row['payment_status']).'
+                        </span>
+                    </td>
+                    <td>'.date('d/m/Y', strtotime($row['entry_date'])).'</td>
+                </tr>';
+            }
+        }
+
+        // Pagination HTML
+        $pagination = '';
+        if ($total_pages > 1) {
+            $pagination .= '<div class="flex justify-between items-center">';
+            $pagination .= '<div class="text-sm text-gray-700">';
+            $pagination .= 'Showing ' . (($page - 1) * $limit) + 1 . ' to ' . min($page * $limit, $total_records) . ' of ' . $total_records . ' results';
+            $pagination .= '</div>';
+            $pagination .= '<div class="flex space-x-2">';
+            
+            if ($page > 1) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page - 1).'">Previous</button>';
+            }
+            
+            for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++) {
+                $activeClass = $i == $page ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50';
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium '.$activeClass.'" data-page="'.$i.'">'.$i.'</button>';
+            }
+            
+            if ($page < $total_pages) {
+                $pagination .= '<button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="'.($page + 1).'">Next</button>';
+            }
+            
+            $pagination .= '</div></div>';
+        }
+
+        echo json_encode([
+            'table' => $rows,
+            'pagination' => $pagination
+        ]);
+        exit;
+    }
 } 

@@ -1,7 +1,90 @@
-<?php $this->load->view('templates/header', isset($data) ? $data : []); ?>
-
 <!-- Flash Message -->
 <div id="flash-message"></div>
+
+<!-- Search and Filters -->
+<div class="mb-6">
+    <div class="flex gap-4">
+        <div class="flex-1">
+            <input type="text" name="search" value="<?= isset($filters['search']) ? htmlspecialchars($filters['search']) : '' ?>" 
+                   placeholder="Search by vehicle type, customer name, or mobile number..." 
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                   id="search-input">
+        </div>
+        <button type="button" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg" id="search-btn">
+            <i class="fas fa-search mr-2"></i>
+            Search
+        </button>
+        <?php if (!empty($filters['search'])): ?>
+            <button type="button" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg" id="clear-search-btn">
+                <i class="fas fa-times mr-2"></i>
+                Clear
+            </button>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex items-center">
+            <div class="p-2 bg-blue-600 rounded-lg">
+                <i class="fas fa-car text-white"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-600">Total Vehicles</p>
+                <p class="text-2xl font-bold text-gray-800"><?= $total_vehicles ?></p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="flex items-center">
+            <div class="p-2 bg-green-600 rounded-lg">
+                <i class="fas fa-check-circle text-white"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-600">Paid Vehicles</p>
+                <p class="text-2xl font-bold text-gray-800">
+                    <?= array_reduce($vehicles, function($carry, $vehicle) { 
+                        return $carry + ($vehicle['payment_status'] == 'Paid' ? 1 : 0); 
+                    }, 0) ?>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-center">
+            <div class="p-2 bg-red-600 rounded-lg">
+                <i class="fas fa-times-circle text-white"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-600">Unpaid Vehicles</p>
+                <p class="text-2xl font-bold text-gray-800">
+                    <?= array_reduce($vehicles, function($carry, $vehicle) { 
+                        return $carry + ($vehicle['payment_status'] == 'Unpaid' ? 1 : 0); 
+                    }, 0) ?>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <div class="flex items-center">
+            <div class="p-2 bg-yellow-600 rounded-lg">
+                <i class="fas fa-rupee-sign text-white"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-600">Total Amount</p>
+                <p class="text-2xl font-bold text-gray-800">
+                    ₹<?= number_format(array_reduce($vehicles, function($carry, $vehicle) { 
+                        return $carry + $vehicle['amount']; 
+                    }, 0), 2) ?>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Add New Vehicle (collapsible, styled as your design) -->
 <div class="bg-white shadow rounded mb-6">
@@ -85,8 +168,14 @@
             </tr>
         </thead>
                  <tbody id="vehicles-tbody">
-             <?php 
-             foreach ($vehicles as $vehicle): ?>
+             <?php if (empty($vehicles)): ?>
+                 <tr>
+                     <td colspan="9" class="px-6 py-4 text-center text-gray-500">
+                         No vehicles found.
+                     </td>
+                 </tr>
+             <?php else: ?>
+                 <?php foreach ($vehicles as $vehicle): ?>
                  <tr>
                      <td><?= $vehicle['id'] ?></td>
                     <td><?= htmlspecialchars($vehicle['vehicle_type']) ?></td>
@@ -117,36 +206,44 @@
                         </button>
                     </td>
                 </tr>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </tbody>
     </table>
     </div>
 </div>
 
-<!-- DataTables CSS/JS -->
-<link rel="stylesheet" href="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.css">
+<!-- Pagination Container -->
+<div class="pagination-container mt-6">
+    <?php if ($total_pages > 1): ?>
+        <div class="flex justify-between items-center">
+            <div class="text-sm text-gray-700">
+                Showing <?= (($current_page - 1) * $per_page) + 1 ?> to <?= min($current_page * $per_page, $total_vehicles) ?> of <?= $total_vehicles ?> results
+            </div>
+            <div class="flex space-x-2">
+                <?php if ($current_page > 1): ?>
+                    <button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="<?= $current_page - 1 ?>">
+                        Previous
+                    </button>
+                <?php endif; ?>
+                
+                <?php for ($i = max(1, $current_page - 2); $i <= min($total_pages, $current_page + 2); $i++): ?>
+                    <button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium <?= $i == $current_page ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-50' ?>" data-page="<?= $i ?>">
+                        <?= $i ?>
+                    </button>
+                <?php endfor; ?>
+                
+                <?php if ($current_page < $total_pages): ?>
+                    <button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="<?= $current_page + 1 ?>">
+                        Next
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>
+
 <style>
-/* Custom DataTables Styling */
-.dataTables_wrapper .dataTables_length {
-    margin-bottom: 20px;
-    padding-top: 20px;
-}
-
-.dataTables_wrapper .dataTables_filter {
-    margin-bottom: 20px;
-    padding-top: 20px;
-}
-
-.dataTables_wrapper .dataTables_info {
-    margin-top: 20px;
-    padding-bottom: 10px;
-}
-
-.dataTables_wrapper .dataTables_paginate {
-    margin-top: 20px;
-    padding-bottom: 10px;
-}
-
 /* Table header alignment */
 #vehicles-table thead th {
     text-align: left;
@@ -273,12 +370,6 @@
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-    .dataTables_wrapper .dataTables_length,
-    .dataTables_wrapper .dataTables_filter {
-        text-align: left;
-        margin-bottom: 15px;
-    }
-    
     #vehicles-table {
         font-size: 14px;
     }
@@ -291,38 +382,8 @@
 </style>
 
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="<?= $this->config->item('assets_url') ?>jquery.dataTables.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Initialize DataTable
-    var table = $('#vehicles-table').DataTable({
-        paging: true,
-        searching: true,
-        ordering: true,
-        info: true,
-        responsive: true,
-        lengthMenu: [10, 25, 50, 100],
-        pageLength: 10,
-        order: [[0, 'desc']], // Sort by ID column (first column) in descending order
-        language: {
-            lengthMenu: "Show _MENU_ entries",
-            search: "Search:",
-            info: "Showing _START_ to _END_ of _TOTAL_ entries",
-            paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
-            }
-        },
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        initComplete: function() {
-            // Add custom styling after DataTables is initialized
-            $('.dataTables_wrapper').addClass('mt-4');
-        }
-    });
-
     // Add vehicle form submit (AJAX)
     $('#add-vehicle-form').on('submit', function(e) {
         e.preventDefault();
@@ -330,7 +391,7 @@ $(document).ready(function() {
             if (res.success) {
                 $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $('#add-vehicle-form')[0].reset();
-                location.reload(); // Reload to update table
+                loadVehicles(1); // Reload table instead of page reload
             } else {
                 $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
             }
@@ -344,7 +405,7 @@ $(document).ready(function() {
             if (res.success) {
                 $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $('#edit-modal').hide();
-                location.reload();
+                loadVehicles(1); // Reload table instead of page reload
             } else {
                 $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
             }
@@ -367,7 +428,7 @@ $(document).ready(function() {
             if (res.success) {
                 $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $modal.hide();
-                location.reload();
+                loadVehicles(1); // Reload table instead of page reload
             } else {
                 $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $modal.hide();
@@ -387,7 +448,43 @@ $(document).ready(function() {
             $('.fixed').hide();
         }
     });
+    
+    // Search functionality
+    $('#search-btn').on('click', function() {
+        loadVehicles(1);
+    });
+    
+    // Clear search functionality
+    $('#clear-search-btn').on('click', function() {
+        $('#search-input').val('');
+        loadVehicles(1);
+    });
+    
+    // Search on Enter key
+    $('#search-input').on('keypress', function(e) {
+        if (e.which == 13) {
+            loadVehicles(1);
+        }
+    });
 });
+
+// Function to load vehicles via AJAX
+function loadVehicles(page) {
+    var search = $('input[name="search"]').val();
+    var url = '<?= base_url('vehicles/ajax_list') ?>?page=' + page + '&limit=10';
+    if (search) {
+        url += '&search=' + encodeURIComponent(search);
+    }
+    
+    $.get(url, function(res) {
+        if (res.table) {
+            $('#vehicles-tbody').html(res.table);
+            if (res.pagination) {
+                $('.pagination-container').html(res.pagination);
+            }
+        }
+    }, 'json');
+}
 
 // Event handlers for edit and delete buttons - MUST be outside document.ready
 $(document).on('click', '.btn-edit', function(e) {
@@ -427,6 +524,13 @@ $(document).on('click', '.btn-delete', function(e) {
     $('#delete-vehicle-number').text(vehicleNumber);
     $('#delete-modal').show();
     console.log('Delete modal should be visible now');
+});
+
+// Pagination click handler
+$(document).on('click', '.pagination-btn', function(e) {
+    e.preventDefault();
+    var page = $(this).data('page');
+    loadVehicles(page);
 });
 </script>
 
@@ -521,4 +625,4 @@ $(document).on('click', '.btn-delete', function(e) {
     </div>
 </div>
 
-<?php $this->load->view('templates/footer'); ?> 
+ 

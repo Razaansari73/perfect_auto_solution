@@ -1,7 +1,7 @@
 <div class="bg-white rounded-lg shadow-md p-6">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-bold text-gray-800">Add Charge</h2>
-        <a href="<?= base_url('customers/view/' . $customer['id']) ?>" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg">
+        <a href="<?= base_url('customers') ?>" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg">
             <i class="fas fa-arrow-left mr-2"></i>
             Back to Customer
         </a>

@@ -332,11 +332,13 @@ if ($logged_in):
     </div>
 
     <!-- Mobile menu button -->
-    <button id="sidebar-toggle-btn" class="fixed top-4 left-4 z-50 bg-blue-800 text-white p-2 rounded">
+   <div style="position:fixed; top:16px; left:16px; z-index:50; display:flex; align-items:center;">
+    <button id="sidebar-toggle-btn" style="background-color:#1e40af; color:white; padding:8px; border-radius:6px; border:none; cursor:pointer;">
         <i class="fas fa-bars"></i>
     </button>
+    <span class="perfect-title" style="margin-left:12px; color:white; font-weight:bold; font-size:1.125rem;">Perfect Management</span>
+</div>
 
-    <!-- Main content -->
     <div id="main-content" class="min-h-screen">
         <!-- Top navigation -->
         <nav class="bg-white shadow-sm border-b">
@@ -400,28 +402,35 @@ if ($logged_in):
                  $('#main-content').toggleClass('collapsed', collapsed);
                  // Remove open class on desktop
                  $('#sidebar').removeClass('open');
+                 $('.perfect-title').toggle(!collapsed);
+
              }
          }
 
          // Initial state for desktop
          applyDesktopState();
 
-         // Sidebar toggle button
-         $('#sidebar-toggle-btn').click(function(e) {
-             e.preventDefault();
-             e.stopPropagation();
-             
-             if ($(window).width() <= 768) {
-                 // Toggle sidebar visibility for mobile
-                 $('#sidebar').toggleClass('open');
-                 console.log('Mobile sidebar toggled');
-             } else {
-                 // Toggle collapse for desktop
-                 collapsed = !collapsed;
-                 localStorage.setItem('sidebar-collapsed', collapsed);
-                 applyDesktopState();
-             }
-         });
+        $('#sidebar-toggle-btn').click(function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if ($(window).width() <= 768) {
+        // Toggle sidebar visibility for mobile
+        $('#sidebar').toggleClass('open');
+    } else {
+        // Toggle collapse for desktop
+        collapsed = !collapsed;
+        localStorage.setItem('sidebar-collapsed', collapsed);
+        applyDesktopState();
+
+        // ---- New line: toggle Perfect Management text ----
+        if (collapsed) {
+            $('.perfect-title').hide();
+        } else {
+            $('.perfect-title').show();
+        }
+    }
+});
 
          // Reapply state on resize
          $(window).resize(function() {

@@ -3,28 +3,33 @@
 
 <!-- Search and Filters -->
 <div class="mb-6">
-    <div class="flex gap-4">
+    <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
             <input type="text" name="search" value="<?= isset($filters['search']) ? htmlspecialchars($filters['search']) : '' ?>" 
-                   placeholder="Search by vehicle type, customer name, or mobile number..." 
+                   placeholder="Search by vehicle number, type, customer name, mobile, or payment status..." 
                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                    id="search-input">
         </div>
-        <button type="button" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg" id="search-btn">
-            <i class="fas fa-search mr-2"></i>
-            Search
-        </button>
-        <?php if (!empty($filters['search'])): ?>
-            <button type="button" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg" id="clear-search-btn">
-                <i class="fas fa-times mr-2"></i>
-                Clear
+        <div class="flex gap-2">
+            <button type="button" class="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 rounded-lg flex-1 sm:flex-none justify-center" id="search-btn">
+                <i class="fas fa-search mr-2"></i>
+                Search
             </button>
-        <?php endif; ?>
+            <?php if (!empty($filters['search'])): ?>
+                <button type="button" class="bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 py-2 rounded-lg flex-1 sm:flex-none justify-center" id="clear-search-btn">
+                    <i class="fas fa-times mr-2"></i>
+                    Clear
+                </button>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 
+<!-- Search Results Info -->
+<div class="search-results-info mb-4"></div>
+
 <!-- Summary Cards -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+<!-- <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
     <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div class="flex items-center">
             <div class="p-2 bg-blue-600 rounded-lg">
@@ -84,7 +89,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> -->
 
 <!-- Add New Vehicle (collapsible, styled as your design) -->
 <div class="bg-white shadow rounded mb-6">
@@ -105,14 +110,14 @@
             <div>
                 <label for="vehicle_number" class="block text-sm font-medium text-gray-700">Vehicle Number</label>
                 <input id="vehicle_number" name="vehicle_number" type="text" required
-                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    placeholder="e.g. GJ01AB1234">
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase-input"
+                    placeholder="e.g. MH01AB1234" value="MH" style="text-transform: uppercase;">
             </div>
             <div>
                 <label for="customer_name" class="block text-sm font-medium text-gray-700">Customer Name</label>
                 <input id="customer_name" name="customer_name" type="text" 
-                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    placeholder="Enter customer name">
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase-input"
+                    placeholder="Enter customer name" style="text-transform: uppercase;">
             </div>
             <div>
                 <label for="mobile_number" class="block text-sm font-medium text-gray-700">Mobile Number</label>
@@ -216,11 +221,11 @@
 <!-- Pagination Container -->
 <div class="pagination-container mt-6">
     <?php if ($total_pages > 1): ?>
-        <div class="flex justify-between items-center">
-            <div class="text-sm text-gray-700">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="text-sm text-gray-700 text-center sm:text-left">
                 Showing <?= (($current_page - 1) * $per_page) + 1 ?> to <?= min($current_page * $per_page, $total_vehicles) ?> of <?= $total_vehicles ?> results
             </div>
-            <div class="flex space-x-2">
+            <div class="flex flex-wrap justify-center gap-2">
                 <?php if ($current_page > 1): ?>
                     <button class="pagination-btn px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50" data-page="<?= $current_page - 1 ?>">
                         Previous
@@ -384,13 +389,104 @@
 
 <script>
 $(document).ready(function() {
+    // Auto-uppercase for vehicle number inputs
+    $('.uppercase-input').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+    
+    // Vehicle number uniqueness validation variables
+    var vehicleNumberCheckTimer;
+    var currentEditId = null;
+    
+    // Real-time vehicle number validation for add form
+    $('#vehicle_number').on('input', function() {
+        var vehicleNumber = $(this).val().trim();
+        var $field = $(this);
+        var $feedback = $field.siblings('.validation-feedback');
+        
+        // Clear previous timer
+        clearTimeout(vehicleNumberCheckTimer);
+        
+        // Remove previous feedback
+        $feedback.remove();
+        $field.removeClass('border-red-500 border-green-500').addClass('border-gray-300');
+        
+        if (vehicleNumber.length < 2) {
+            return; // Don't check if too short
+        }
+        
+        // Set timer to avoid too many requests
+        vehicleNumberCheckTimer = setTimeout(function() {
+            $.get('<?= base_url('vehicles/ajax_check_vehicle_number') ?>', {
+                vehicle_number: vehicleNumber
+            }, function(res) {
+                if (res.success) {
+                    if (res.is_unique) {
+                        $field.addClass('border-green-500').removeClass('border-red-500');
+                        $field.after('<div class="validation-feedback text-green-600 text-sm mt-1"><i class="fas fa-check-circle"></i> Vehicle number is available</div>');
+                    } else {
+                        $field.addClass('border-red-500').removeClass('border-green-500');
+                        $field.after('<div class="validation-feedback text-red-600 text-sm mt-1"><i class="fas fa-times-circle"></i> Vehicle number already exists</div>');
+                    }
+                }
+            }, 'json');
+        }, 500);
+    });
+    
+    // Real-time vehicle number validation for edit form
+    $('#edit-vehicle_number').on('input', function() {
+        var vehicleNumber = $(this).val().trim();
+        var $field = $(this);
+        var $feedback = $field.siblings('.validation-feedback');
+        
+        // Clear previous timer
+        clearTimeout(vehicleNumberCheckTimer);
+        
+        // Remove previous feedback
+        $feedback.remove();
+        $field.removeClass('border-red-500 border-green-500').addClass('border-gray-300');
+        
+        if (vehicleNumber.length < 2) {
+            return; // Don't check if too short
+        }
+        
+        // Set timer to avoid too many requests
+        vehicleNumberCheckTimer = setTimeout(function() {
+            $.get('<?= base_url('vehicles/ajax_check_vehicle_number') ?>', {
+                vehicle_number: vehicleNumber,
+                exclude_id: currentEditId
+            }, function(res) {
+                if (res.success) {
+                    if (res.is_unique) {
+                        $field.addClass('border-green-500').removeClass('border-red-500');
+                        $field.after('<div class="validation-feedback text-green-600 text-sm mt-1"><i class="fas fa-check-circle"></i> Vehicle number is available</div>');
+                    } else {
+                        $field.addClass('border-red-500').removeClass('border-green-500');
+                        $field.after('<div class="validation-feedback text-red-600 text-sm mt-1"><i class="fas fa-times-circle"></i> Vehicle number already exists</div>');
+                    }
+                }
+            }, 'json');
+        }, 500);
+    });
+    
     // Add vehicle form submit (AJAX)
     $('#add-vehicle-form').on('submit', function(e) {
         e.preventDefault();
+        
+        // Check if vehicle number field has red border (indicating duplicate)
+        var $vehicleNumberField = $('#vehicle_number');
+        if ($vehicleNumberField.hasClass('border-red-500')) {
+            $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">Please use a different vehicle number. The current one already exists.</div>');
+            return;
+        }
+        
         $.post('<?= base_url('vehicles/ajax_add') ?>', $(this).serialize(), function(res) {
             if (res.success) {
                 $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $('#add-vehicle-form')[0].reset();
+                // Reset vehicle number field styling
+                $vehicleNumberField.removeClass('border-red-500 border-green-500').addClass('border-gray-300');
+                $vehicleNumberField.siblings('.validation-feedback').remove();
                 loadVehicles(1); // Reload table instead of page reload
             } else {
                 $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
@@ -401,10 +497,22 @@ $(document).ready(function() {
     // AJAX Edit: Submit form
     $('#edit-vehicle-form').on('submit', function(e) {
         e.preventDefault();
+        
+        // Check if vehicle number field has red border (indicating duplicate)
+        var $vehicleNumberField = $('#edit-vehicle_number');
+        if ($vehicleNumberField.hasClass('border-red-500')) {
+            $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">Please use a different vehicle number. The current one already exists.</div>');
+            return;
+        }
+        
         $.post('<?= base_url('vehicles/ajax_update') ?>', $(this).serialize(), function(res) {
             if (res.success) {
                 $('#flash-message').html('<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
                 $('#edit-modal').hide();
+                // Reset currentEditId and vehicle number field styling
+                currentEditId = null;
+                $vehicleNumberField.removeClass('border-red-500 border-green-500').addClass('border-gray-300');
+                $vehicleNumberField.siblings('.validation-feedback').remove();
                 loadVehicles(1); // Reload table instead of page reload
             } else {
                 $('#flash-message').html('<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mb-2">'+res.message+'</div>');
@@ -466,6 +574,15 @@ $(document).ready(function() {
             loadVehicles(1);
         }
     });
+    
+    // Real-time search with debouncing
+    var searchTimeout;
+    $('#search-input').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(function() {
+            loadVehicles(1);
+        }, 500); // Wait 500ms after user stops typing
+    });
 });
 
 // Function to load vehicles via AJAX
@@ -476,14 +593,28 @@ function loadVehicles(page) {
         url += '&search=' + encodeURIComponent(search);
     }
     
+    // Show loading indicator
+    $('#vehicles-tbody').html('<tr><td colspan="9" class="px-6 py-4 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i>Loading...</td></tr>');
+    
     $.get(url, function(res) {
         if (res.table) {
             $('#vehicles-tbody').html(res.table);
             if (res.pagination) {
                 $('.pagination-container').html(res.pagination);
             }
+            
+            // Update search results counter
+            if (search) {
+                var totalResults = res.total || 0;
+                var resultsText = totalResults === 1 ? 'result' : 'results';
+                $('.search-results-info').html('<div class="text-sm text-gray-600 mt-2">Found ' + totalResults + ' ' + resultsText + ' for "' + search + '"</div>');
+            } else {
+                $('.search-results-info').html('');
+            }
         }
-    }, 'json');
+    }, 'json').fail(function() {
+        $('#vehicles-tbody').html('<tr><td colspan="9" class="px-6 py-4 text-center text-red-500">Error loading data. Please try again.</td></tr>');
+    });
 }
 
 // Event handlers for edit and delete buttons - MUST be outside document.ready
@@ -495,6 +626,7 @@ $(document).on('click', '.btn-edit', function(e) {
     
     $.get('<?= base_url('vehicles/ajax_get_vehicle') ?>', {id: id}, function(res) {
         if (res.success) {
+            currentEditId = res.vehicle.id; // Set current edit ID for validation
             $('#edit-id').val(res.vehicle.id);
             $('#edit-vehicle_type').val(res.vehicle.vehicle_type);
             $('#edit-vehicle_number').val(res.vehicle.vehicle_number);
@@ -553,11 +685,11 @@ $(document).on('click', '.pagination-btn', function(e) {
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Vehicle Number</label>
-                <input type="text" name="vehicle_number" id="edit-vehicle_number" class="w-full border rounded px-2 py-2" required>
+                <input type="text" name="vehicle_number" id="edit-vehicle_number" class="w-full border rounded px-2 py-2 uppercase-input" required style="text-transform: uppercase;">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Customer Name</label>
-                <input type="text" name="customer_name" id="edit-customer_name" class="w-full border rounded px-2 py-2">
+                <input type="text" name="customer_name" id="edit-customer_name" class="w-full border rounded px-2 py-2 uppercase-input" style="text-transform: uppercase;">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Mobile Number</label>

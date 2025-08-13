@@ -6,14 +6,14 @@ $query_builder = TRUE;
 
 $db['default'] = array(
     'dsn'      => '',
-    'hostname' => 'localhost',
-    'username' => 'root',
-    'password' => '',
-    'database' => 'perfect_auto_solution', // phpMyAdmin me jo DB import kiya hai uska naam
+    'hostname' => '145.79.210.227',
+	'username' => 'u479232898_perfect',
+	'password' => 'Axxount$2025',
+	'database' => 'u479232898_perfect_dev', // Local database name
     'dbdriver' => 'mysqli',
     'dbprefix' => '',
     'pconnect' => FALSE,
-    'db_debug' => (ENVIRONMENT !== 'production'),
+    'db_debug' => FALSE,
     'cache_on' => FALSE,
     'cachedir' => '',
     'char_set' => 'utf8',
@@ -23,5 +23,5 @@ $db['default'] = array(
     'compress' => FALSE,
     'stricton' => FALSE,
     'failover' => array(),
-    'save_queries' => TRUE
+    'save_queries' => FALSE
 );

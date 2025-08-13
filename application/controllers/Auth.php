@@ -5,7 +5,7 @@ class Auth extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
-        $this->load->model('user_model');
+        $this->load->model('User_model');
     }
 
     public function login() {
@@ -21,17 +21,18 @@ class Auth extends CI_Controller {
                 $email = $this->input->post('email');
                 $password = $this->input->post('password');
 
-                $user = $this->user_model->get_user_by_email($email);
+                $user = $this->User_model->get_user_by_email($email);
                 
-                if ($user && $this->user_model->verify_password($password, $user->password)) {
+                if ($user && $this->User_model->verify_password($password, $user->password)) {
                     $this->session->set_userdata([
                         'user_id' => $user->id,
                         'user_name' => $user->name,
                         'user_email' => $user->email,
-                        'user_role' => $user->role
+                        'user_role' => $user->role,
+                        'last_activity' => time()
                     ]);
                     
-                    $this->session->set_flashdata('success', 'Welcome back, ' . $user->name . '!');
+                    $this->session->set_flashdata('success', 'Welcome back, ' . htmlspecialchars($user->name) . '!');
                     redirect('dashboard');
                 } else {
                     $this->session->set_flashdata('error', 'Invalid email or password');
@@ -59,10 +60,11 @@ class Auth extends CI_Controller {
                     'name' => $this->input->post('name'),
                     'email' => $this->input->post('email'),
                     'password' => $this->input->post('password'),
-                    'role' => 'user'
+                    'role' => 'user',
+                    'created_at' => date('Y-m-d H:i:s')
                 ];
 
-                $user_id = $this->user_model->create_user($user_data);
+                $user_id = $this->User_model->create_user($user_data);
                 
                 if ($user_id) {
                     $this->session->set_flashdata('success', 'Registration successful! Please login.');
@@ -79,6 +81,7 @@ class Auth extends CI_Controller {
 
     public function logout() {
         $this->session->sess_destroy();
+        $this->session->set_flashdata('success', 'You have been logged out successfully.');
         redirect('login');
     }
 } 

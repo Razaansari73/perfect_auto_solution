@@ -85,17 +85,6 @@
       transition: border 0.3s ease;
     }
 
-    /* .input-box input:invalid {
-      border: 1px solid #ff6b6b !important;
-    } */
-
-    .error-message {
-      color: #ff6b6b;
-      display: none;
-      margin-top: 5px;
-      font-size: 14px;
-    }
-
     .password-wrapper {
       position: relative;
     }
@@ -110,6 +99,7 @@
       top: 12px;
       cursor: pointer;
       color: #bbb;
+      user-select: none;
     }
 
     .login-btn {
@@ -122,19 +112,11 @@
       font-size: 16px;
       cursor: pointer;
       transition: all 0.3s ease;
-      margin-top: 10px;
+      margin-top: 20px;
     }
 
-    .login-btn:hover:not(:disabled) {
+    .login-btn:hover {
       background-color: #5a4ecf;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    }
-
-    .login-btn:disabled {
-      background-color: #4a4a6a;
-      cursor: not-allowed;
-      opacity: 0.7;
     }
 
     .register {
@@ -156,10 +138,47 @@
     @media (max-width: 768px) {
       .container {
         flex-direction: column-reverse;
+        width: 95%;
+        max-width: 400px;
       }
 
       .side-image {
-        height: 200px;
+        height: 150px;
+      }
+
+      .form-box {
+        padding: 30px 20px;
+      }
+
+      .form-box h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: 98%;
+        margin: 10px;
+      }
+
+      .form-box {
+        padding: 25px 15px;
+      }
+
+      .form-box h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+
+      .input-box input {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .login-btn {
+        padding: 10px;
+        font-size: 14px;
       }
     }
   </style>
@@ -170,63 +189,53 @@
   <div class="side-image"></div>
   <div class="form-box">
     <h2>PERFECT MANAGEMENT</h2>
-    <form action="<?= base_url('auth/login') ?>" method="POST" id="loginForm">
-    <?php if ($this->session->flashdata('success')): ?>
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline" style="color: red;"><?= $this->session->flashdata('success') ?></span>
-                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
+    
+    <?php if($this->session->flashdata('error')): ?>
+      <div style="background: rgba(255, 0, 0, 0.1); border: 1px solid #ff0000; color: #ff0000; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+        <?= $this->session->flashdata('error') ?>
+      </div>
+    <?php endif; ?>
+    
+    <?php if($this->session->flashdata('success')): ?>
+      <div style="background: rgba(0, 255, 0, 0.1); border: 1px solid #00ff00; color: #00ff00; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+        <?= $this->session->flashdata('success') ?>
+      </div>
+    <?php endif; ?>
+    
+    <form action="<?= base_url('auth/login') ?>" method="POST" novalidate>
+      <div class="input-box">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="Enter your email" value="<?= set_value('email') ?>" />
+        <?php if(form_error('email')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('email') ?></div>
         <?php endif; ?>
-
-        <?php if ($this->session->flashdata('error')): ?>
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline"><?= $this->session->flashdata('error') ?></span>
-                <button class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        <?php endif; ?>
-
-        <form class="mt-8 space-y-6" method="POST">
-            <div class="rounded-md shadow-sm -space-y-px">
-                <div class="input-box">
-                    <label for="email" class="sr-only">Email address</label>
-                    <input id="email" name="email" type="email" required 
-                           class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" 
-                           placeholder="Email address">
-                </div>
-                <div class="input-box">
-                   <div class="password-wrapper">
-          <input type="password" id="password" name="password" required 
-                 placeholder="Enter your password"
-                 >
+      </div>
+      <div class="input-box">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
           <span onclick="togglePassword()" id="toggleIcon">👁️</span>
         </div>
-                </div>
-            </div>
-
-            <div class="input-box">
-              <button type="submit" class="login-btn" id="loginBtn">Login</button>
-            </div>
-<!-- 
-            <div class="text-center">
-                <p class="text-sm text-gray-600">
-                    Don't have an account? 
-                    <a href="<?= base_url('register') ?>" class="font-medium text-blue-600 hover:text-blue-500">
-                        Register here
-                    </a>
-                </p>
-            </div> -->
-        </form>
-    </div>
+        <?php if(form_error('password')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('password') ?></div>
+        <?php endif; ?>
+      </div>
+      <button type="submit" class="login-btn">Login</button>
+      <!-- <div class="register">
+        Don't have an account? <a href="<?= base_url('auth/register') ?>">Register here</a>
+      </div> -->
     </form>
   </div>
 </div>
 
 <script>
-  // Toggle password visibility
   function togglePassword() {
     const pass = document.getElementById("password");
     const icon = document.getElementById("toggleIcon");
@@ -238,71 +247,6 @@
       icon.textContent = "👁️";
     }
   }
-
-  // Validate email format
-  function validateEmail(email) {
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return emailRegex.test(email);
-  }
-
-  // Validate password (minimum 8 characters)
-  // function validatePassword(password) {
-  //   return password.length >= 8;
-  // }
-
-  // Validate entire form and enable/disable login button
-  // function validateForm() {
-  //   const emailInput = document.getElementById('emailInput');
-  //   const passwordInput = document.getElementById('password');
-  //   const loginBtn = document.getElementById('loginBtn');
-  //   const emailError = document.getElementById('emailError');
-  //   const passwordError = document.getElementById('passwordError');
-    
-  //   // Validate email
-  //   const isEmailValid = validateEmail(emailInput.value);
-  //   if (!isEmailValid && emailInput.value) {
-  //     emailError.textContent = 'Please enter a valid email address (e.g., user@example.com)';
-  //     emailError.style.display = 'block';
-  //     emailInput.style.border = '1px solid #ff6b6b';
-  //   } else {
-  //     emailError.style.display = 'none';
-  //     emailInput.style.border = 'none';
-  //   }
-    
-  //   // Validate password
-  //   const isPasswordValid = validatePassword(passwordInput.value);
-  //   if (!isPasswordValid && passwordInput.value) {
-  //     passwordError.textContent = 'Password must be at least 8 characters';
-  //     passwordError.style.display = 'block';
-  //     passwordInput.style.border = '1px solid #ff6b6b';
-  //   } else {
-  //     passwordError.style.display = 'none';
-  //     passwordInput.style.border = 'none';
-  //   }
-    
-  //   // Enable/disable login button
-  //   loginBtn.disabled = !(isEmailValid && isPasswordValid && emailInput.value && passwordInput.value);
-  // }
-
-  // Form submission validation
-  // document.getElementById('loginForm').addEventListener('submit', function(e) {
-  //   const emailInput = document.getElementById('emailInput');
-  //   const passwordInput = document.getElementById('password');
-    
-  //   if (!validateEmail(emailInput.value) || !validatePassword(passwordInput.value)) {
-  //     e.preventDefault();
-  //     // validateForm(); // Show error messages
-  //   }
-  // });
-
-  // Initial validation check
-  document.addEventListener('DOMContentLoaded', function() {
-    // validateForm();
-    
-    // Add event listeners for better real-time validation
-    document.getElementById('emailInput').addEventListener('blur', validateForm);
-    document.getElementById('password').addEventListener('blur', validateForm);
-  });
 </script>
 
 </body>

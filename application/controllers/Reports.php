@@ -5,6 +5,11 @@ class Reports extends CI_Controller {
     public function __construct() {
         parent::__construct();
         $this->load->model('Reports_model');
+        
+        // Check if user is logged in
+        if (!$this->session->userdata('user_id')) {
+            redirect('login');
+        }
     }
 
     public function index() {
@@ -14,6 +19,7 @@ class Reports extends CI_Controller {
         $offset = ($page - 1) * $limit;
         $filters['limit'] = $limit;
         $filters['offset'] = $offset;
+        
         $data = $this->Reports_model->get_filtered($filters);
         $data['filters'] = $filters;
         $data['active_page'] = 'reports';
@@ -24,8 +30,9 @@ class Reports extends CI_Controller {
         $data['title'] = 'Reports';
         $data['current_page'] = $page;
         $data['per_page'] = $limit;
-        $data['total_records'] = isset($data['summary']['total_records']) ? $data['summary']['total_records'] : 0;
+        $data['total_records'] = $data['summary']['total_records'] ?? 0;
         $data['total_pages'] = ceil($data['total_records'] / $limit);
+        
         $this->load->view('templates/header', $data);
         $this->load->view('reports/index', $data);
         $this->load->view('templates/footer');
@@ -40,6 +47,7 @@ class Reports extends CI_Controller {
             'name' => $this->session->userdata('user_name'),
             'email' => $this->session->userdata('user_email'),
         ];
+        
         $this->load->view('templates/header', $data);
         $this->load->view('reports/index', $data);
         $this->load->view('templates/footer');
@@ -48,11 +56,11 @@ class Reports extends CI_Controller {
     public function export_excel() {
         $filters = $this->input->get() ?: [];
         // Remove pagination filters for export
-        unset($filters['limit']);
-        unset($filters['offset']);
-        unset($filters['page']);
+        unset($filters['limit'], $filters['offset'], $filters['page']);
+        
         $results = $this->Reports_model->get_filtered($filters);
-        $rows = isset($results['results']) ? $results['results'] : $results;
+        $rows = $results['results'] ?? $results;
+        
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment;filename="reports_export.csv"');
         $output = fopen('php://output', 'w');
@@ -74,11 +82,11 @@ class Reports extends CI_Controller {
     public function export_pdf() {
         $filters = $this->input->get() ?: [];
         // Remove pagination filters for export
-        unset($filters['limit']);
-        unset($filters['offset']);
-        unset($filters['page']);
+        unset($filters['limit'], $filters['offset'], $filters['page']);
+        
         $results = $this->Reports_model->get_filtered($filters);
-        $rows = isset($results['results']) ? $results['results'] : $results;
+        $rows = $results['results'] ?? $results;
+        
         // Simple PDF output using HTML
         header('Content-Type: application/pdf');
         header('Content-Disposition: attachment;filename="reports_export.pdf"');

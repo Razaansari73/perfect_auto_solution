@@ -6,11 +6,15 @@ class Dashboard extends CI_Controller {
     public function __construct() {
         parent::__construct();
         $this->load->model('vehicle_model');
+        $this->load->model('customer_model');
         
         // Check if user is logged in
         if (!$this->session->userdata('user_id')) {
             redirect('login');
         }
+        
+        // Update last activity
+        $this->session->set_userdata('last_activity', time());
     }
 
     public function index() {
@@ -21,13 +25,12 @@ class Dashboard extends CI_Controller {
             'email' => $this->session->userdata('user_email'),
         ];
         
-        // Get today's summary
-        $today = date('Y-m-d');
-        $summary = $this->vehicle_model->get_daily_summary($today);
+        // Get overall summary (not just today)
+        $summary = $this->vehicle_model->get_overall_summary();
         
         // Ensure summary has all required fields with fallbacks
         $data['summary'] = [
-            'date' => $summary['date'] ?? $today,
+            'date' => date('Y-m-d'),
             'vehicleCounts' => $summary['vehicleCounts'] ?? ['Car' => 0, 'Bike' => 0, 'Auto' => 0],
             'totalVehicles' => $summary['totalVehicles'] ?? 0,
             'totalAmount' => $summary['totalAmount'] ?? 0,
@@ -37,16 +40,31 @@ class Dashboard extends CI_Controller {
             'paymentStats' => $summary['paymentStats'] ?? ['Paid' => ['count' => 0, 'amount' => 0], 'Unpaid' => ['count' => 0, 'amount' => 0]]
         ];
         
+        // Get overall customer summary (not just today)
+        $customer_summary = $this->customer_model->get_overall_customer_summary();
+        $data['customer_summary'] = [
+            'total_customers' => $customer_summary['total_customers'] ?? 0,
+            'total_transactions' => $customer_summary['total_transactions'] ?? 0,
+            'total_credit' => $customer_summary['total_credit'] ?? 0,
+            'total_debit' => $customer_summary['total_debit'] ?? 0,
+            'net_amount' => $customer_summary['net_amount'] ?? 0,
+            'balance_stats' => $customer_summary['balance_stats'] ?? ['positive_balance' => 0, 'negative_balance' => 0, 'zero_balance' => 0]
+        ];
+        
+        // Get today's date for daily data
+        $today = date('Y-m-d');
+        
         // Get weekly stats for current week
         $weekly_stats = $this->vehicle_model->get_weekly_stats($today);
-        // Convert stdClass objects to arrays if needed
-        if ($weekly_stats) {
-            $data['weekly_stats'] = array_map(function($item) {
-                return is_object($item) ? (array)$item : $item;
-            }, $weekly_stats);
-        } else {
-            $data['weekly_stats'] = [];
-        }
+        $data['weekly_stats'] = $weekly_stats ? array_map(function($item) {
+            return is_object($item) ? (array)$item : $item;
+        }, $weekly_stats) : [];
+        
+        // Get weekly customer stats
+        $weekly_customer_stats = $this->customer_model->get_weekly_customer_stats($today);
+        $data['weekly_customer_stats'] = $weekly_customer_stats ? array_map(function($item) {
+            return is_object($item) ? (array)$item : $item;
+        }, $weekly_customer_stats) : [];
         
         // Get monthly stats for current month
         $current_month = (int)date('m');
@@ -71,11 +89,20 @@ class Dashboard extends CI_Controller {
             'profit' => $monthly_totals ? ($monthly_totals->paid_amount ?? 0) : 0,
         ];
         
+        // Get monthly customer stats
+        $monthly_customer = $this->customer_model->get_monthly_customer_stats($current_year, $current_month);
+        $data['monthly_customer_summary'] = [
+            'total_customers' => $monthly_customer['customer_counts']->total_customers ?? 0,
+            'first_half' => $monthly_customer['customer_counts']->first_half ?? 0,
+            'second_half' => $monthly_customer['customer_counts']->second_half ?? 0,
+            'total_transactions' => $monthly_customer['transaction_summary']->total_transactions ?? 0,
+            'total_credit' => $monthly_customer['transaction_summary']->total_credit ?? 0,
+            'total_debit' => $monthly_customer['transaction_summary']->total_debit ?? 0
+        ];
+        
         // Set current month and year
         $data['month'] = $current_month;
         $data['year'] = $current_year;
-        
-        // Set week ending date
         $data['week_ending'] = $today;
         
         $this->load->view('templates/header', $data);
@@ -86,31 +113,42 @@ class Dashboard extends CI_Controller {
     public function daily_summary() {
         $date = $this->input->get('date') ?: date('Y-m-d');
         $summary = $this->vehicle_model->get_daily_summary($date);
+        
         if ($this->input->is_ajax_request() || strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
             echo json_encode(['summary' => $summary]);
             return;
         }
+        
         $data['summary'] = $summary;
         $this->load->view('dashboard/daily_summary', $data);
+    }
+
+    public function daily_customer_summary() {
+        $date = $this->input->get('date') ?: date('Y-m-d');
+        $customer_summary = $this->customer_model->get_daily_customer_summary($date);
+        
+        if ($this->input->is_ajax_request() || strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
+            echo json_encode(['customer_summary' => $customer_summary]);
+            return;
+        }
+        
+        $data['customer_summary'] = $customer_summary;
+        $this->load->view('dashboard/daily_customer_summary', $data);
     }
 
     public function weekly_stats() {
         $end_date = $this->input->get('week_ending') ?: date('Y-m-d');
         $weekly_stats = $this->vehicle_model->get_weekly_stats($end_date);
         
-        // Convert stdClass objects to arrays if needed
-        if ($weekly_stats) {
-            $weekly_stats = array_map(function($item) {
-                return is_object($item) ? (array)$item : $item;
-            }, $weekly_stats);
-        } else {
-            $weekly_stats = [];
-        }
+        $weekly_stats = $weekly_stats ? array_map(function($item) {
+            return is_object($item) ? (array)$item : $item;
+        }, $weekly_stats) : [];
         
         if ($this->input->is_ajax_request() || strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
             echo json_encode(['weekly_stats' => $weekly_stats]);
             return;
         }
+        
         $data['weekly_stats'] = $weekly_stats;
         $this->load->view('dashboard/weekly_stats', $data);
     }
@@ -119,16 +157,14 @@ class Dashboard extends CI_Controller {
         $year = $this->input->get('year') ?: date('Y');
         $month = $this->input->get('month') ?: date('n');
         $monthly = $this->vehicle_model->get_monthly_stats($year, $month);
-        $monthly_vehicle_counts = [
-            'Car' => 0,
-            'Bike' => 0,
-            'Auto' => 0
-        ];
+        
+        $monthly_vehicle_counts = ['Car' => 0, 'Bike' => 0, 'Auto' => 0];
         if (!empty($monthly['vehicle_counts'])) {
             foreach ($monthly['vehicle_counts'] as $row) {
                 $monthly_vehicle_counts[$row['vehicle_type']] = $row['count'];
             }
         }
+        
         $monthly_summary = [
             'total_vehicles' => $monthly['monthly_totals']->total_vehicles ?? 0,
             'total_amount' => $monthly['monthly_totals']->total_amount ?? 0,
@@ -136,6 +172,7 @@ class Dashboard extends CI_Controller {
             'unpaid_amount' => $monthly['monthly_totals']->unpaid_amount ?? 0,
             'profit' => $monthly['monthly_totals']->paid_amount ?? 0,
         ];
+        
         if ($this->input->is_ajax_request() || strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
             echo json_encode([
                 'monthly_vehicle_counts' => $monthly_vehicle_counts,
@@ -143,6 +180,7 @@ class Dashboard extends CI_Controller {
             ]);
             return;
         }
+        
         $data['monthly_vehicle_counts'] = $monthly_vehicle_counts;
         $data['monthly_summary'] = $monthly_summary;
         $this->load->view('dashboard/monthly_stats', $data);

@@ -5,10 +5,10 @@
         <form method="post" enctype="multipart/form-data" action="<?= site_url('profile/update') ?>" id="profile-image-form">
             <div class="flex flex-col items-center mb-4">
                 <div class="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold mb-2 overflow-hidden">
-                    <?php if (!empty($user['profile_image'])): ?>
-                        <img id="profile-image-preview" src="<?= base_url('uploads/profile/'.$user['profile_image']) ?>" alt="Profile" class="w-24 h-24 rounded-full object-cover">
+                    <?php if (!empty($user->profile_image)): ?>
+                        <img id="profile-image-preview" src="<?= base_url('uploads/profile/'.$user->profile_image) ?>" alt="Profile" class="w-24 h-24 rounded-full object-cover">
                     <?php else: ?>
-                        <span id="profile-initial"><?= strtoupper(substr($user['username'], 0, 1)) ?></span>
+                        <span id="profile-initial"><?= strtoupper(substr($user->username, 0, 1)) ?></span>
                         <img id="profile-image-preview" src="" alt="Profile" class="w-24 h-24 rounded-full object-cover hidden">
                     <?php endif; ?>
                 </div>
@@ -20,7 +20,7 @@
             </div>
             <div class="mb-4">
                 <label class="block mb-1 font-medium">Username</label>
-                <input type="text" name="username" value="<?= htmlspecialchars($user['username']) ?>" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <input type="text" name="username" value="<?= htmlspecialchars($user->username) ?>" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
             </div>
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded flex items-center justify-center"><i class="fas fa-save mr-2"></i> Update Profile</button>
         </form>

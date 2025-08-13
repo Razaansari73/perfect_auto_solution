@@ -1,7 +1,14 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-$config['base_url'] = 'http://localhost/perfect_auto_solution/index.php/';
-$config['assets_url'] = 'http://localhost/perfect_auto_solution/assets/';
+// Auto-detect base URL based on environment
+if ($_SERVER['SERVER_NAME'] === 'localhost' || $_SERVER['SERVER_NAME'] === '127.0.0.1') {
+    $config['base_url'] = 'http://localhost/perfect_auto_solution/';
+    $config['assets_url'] = 'http://localhost/perfect_auto_solution/assets/';
+} else {
+    // Production environment - adjust this to your production domain
+    $config['base_url'] = 'https://yourdomain.com/';
+    $config['assets_url'] = 'https://yourdomain.com/assets/';
+}
 
 $config['index_page'] = '';
 
@@ -28,7 +35,7 @@ $config['directory_trigger'] = 'd';
 
 $config['allow_get_array'] = TRUE;
 
-$config['log_threshold'] = 0;
+$config['log_threshold'] = 1;
 
 $config['log_path'] = '';
 
@@ -47,29 +54,34 @@ $config['encryption_key'] = 'perfect_management_2024_key';
 $config['sess_driver'] = 'files';
 $config['sess_cookie_name'] = 'ci_session';
 $config['sess_expiration'] = 7200;
-$config['sess_save_path'] = NULL;
-$config['sess_match_ip'] = FALSE;
+$config['sess_save_path'] = APPPATH . 'cache/sessions/';
+$config['sess_match_ip'] = TRUE;
 $config['sess_time_to_update'] = 300;
-$config['sess_regenerate_destroy'] = FALSE;
+$config['sess_regenerate_destroy'] = TRUE;
 
 $config['cookie_prefix']    = '';
 $config['cookie_domain']    = '';
 $config['cookie_path']		= '/';
 $config['cookie_secure']		= FALSE;
-$config['cookie_httponly'] 	= FALSE;
+$config['cookie_httponly'] 	= TRUE;
 
 $config['standardize_newlines'] = FALSE;
 
-$config['global_xss_filtering'] = FALSE;
+$config['global_xss_filtering'] = TRUE;
 
-$config['csrf_protection'] = FALSE;
+// Auto-detect CSRF protection based on environment
+if ($_SERVER['SERVER_NAME'] === 'localhost' || $_SERVER['SERVER_NAME'] === '127.0.0.1') {
+    $config['csrf_protection'] = FALSE; // Disable CSRF for local development
+} else {
+    $config['csrf_protection'] = TRUE; // Enable CSRF for production
+}
 $config['csrf_token_name'] = 'csrf_test_name';
 $config['csrf_cookie_name'] = 'csrf_cookie_name';
 $config['csrf_expire'] = 7200;
 $config['csrf_regenerate'] = TRUE;
 $config['csrf_exclude_uris'] = array();
 
-$config['compress_output'] = FALSE;
+$config['compress_output'] = TRUE;
 
 $config['time_reference'] = 'local';
 

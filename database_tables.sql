@@ -1,3 +1,17 @@
+-- Create users table
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` enum('admin','user') DEFAULT 'user',
+  `status` enum('active','inactive') DEFAULT 'active',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Create customers table
 CREATE TABLE IF NOT EXISTS `customers` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -10,6 +24,23 @@ CREATE TABLE IF NOT EXISTS `customers` (
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `mobile_number` (`mobile_number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Create customer_materials table
+CREATE TABLE IF NOT EXISTS `customer_materials` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
+  `material_name` varchar(255) NOT NULL,
+  `rate` decimal(10,2) NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `total_amount` decimal(10,2) NOT NULL,
+  `date` date NOT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `date` (`date`),
+  CONSTRAINT `customer_materials_customer_id_fk` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Create transactions table
@@ -35,6 +66,10 @@ CREATE TABLE IF NOT EXISTS `transactions` (
 -- Add customer_id column to vehicles table if it doesn't exist
 ALTER TABLE `vehicles` ADD COLUMN IF NOT EXISTS `customer_id` int(11) DEFAULT NULL AFTER `id`;
 ALTER TABLE `vehicles` ADD CONSTRAINT `vehicles_customer_id_fk` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL;
+
+-- Insert default admin user
+INSERT INTO `users` (`name`, `email`, `password`, `role`, `status`) VALUES
+('Admin User', 'admin@perfectauto.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
 
 -- Insert some sample customers
 INSERT INTO `customers` (`customer_name`, `mobile_number`, `email`, `address`, `status`) VALUES

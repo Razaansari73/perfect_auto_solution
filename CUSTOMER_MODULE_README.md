@@ -1,148 +1,109 @@
-# Customer Transaction Tracking Module
+# Perfect Auto Solution - Complete Management System
 
-This module allows you to track customer transactions, payments, and balances in your Perfect Auto Solution system.
+A comprehensive automotive service management system built with CodeIgniter 3, featuring customer management, vehicle tracking, transaction history, and financial reporting.
 
-## Features
+## 🚀 Key Features
 
-- **Customer Management**: Add, edit, and manage customer information
-- **Transaction Tracking**: Record payments (credits) and charges (debits) for each customer
-- **Balance Calculation**: Automatic calculation of customer balances
-- **Transaction History**: View complete transaction history for each customer
-- **Search & Filter**: Search customers by name, mobile number, or email
-- **Pagination**: Navigate through large lists of customers and transactions
+### Core Modules
+- **Dashboard**: Real-time analytics and financial overview
+- **Customer Management**: Complete customer lifecycle management
+- **Vehicle Management**: Vehicle registration and tracking
+- **Transaction Management**: Payment and charge tracking
+- **Reports**: Comprehensive financial and operational reports
 
-## Database Setup
+### Customer Module Features
+- **Customer Registration**: Add customers with contact details
+- **Transaction Tracking**: Separate "Add Payment" and "Add Charge" flows
+- **Materials Management**: Dynamic materials list with automatic calculations
+- **Balance Calculation**: Real-time customer balance tracking
+- **Transaction History**: Complete audit trail for all transactions
 
-1. Run the SQL commands in `database_tables.sql` to create the necessary tables:
-   - `customers` table for customer information
-   - `transactions` table for transaction records
-   - Foreign key relationships between tables
+### Technical Features
+- **Responsive Design**: Works on desktop, tablet, and mobile
+- **Environment Auto-Detection**: Automatically configures for local/production
+- **Security Optimized**: CSRF protection, XSS filtering, SQL injection prevention
+- **Performance Optimized**: Gzip compression, caching, optimized queries
 
-2. The script will also add sample data to get you started.
+## 🚀 Installation
 
-## Module Structure
+### Local Development
+1. Clone the repository to your web server directory
+2. Import `database_tables.sql` to create database structure
+3. Configure database connection in `application/config/database.php`
+4. Access via `http://localhost/perfect_auto_solution/`
 
-### Models
-- `Customer_model.php`: Handles customer data operations
-- `Transaction_model.php`: Manages transaction records and calculations
+### Production Deployment
+See `PRODUCTION_DEPLOYMENT_GUIDE.md` for detailed deployment instructions.
 
-### Controller
-- `Customers.php`: Main controller for customer management
+## 📱 User Interface
 
-### Views
-- `customers/index.php`: Main customers list with search and filters
-- `customers/create.php`: Add new customer form
-- `customers/edit.php`: Edit customer information
-- `customers/view.php`: Customer details with transaction history
-- `customers/add_payment.php`: Add payment form
-- `customers/add_charge.php`: Add charge form
+### Responsive Sidebar
+- Collapsible sidebar with "Perfect Management" branding
+- Submenu support for customer management
+- Mobile-optimized hamburger menu
+- Auto-hide header on scroll
 
-## Usage
+### Transaction Flows
+- **Add Payment**: Customer pays money (Cash default)
+- **Add Charge**: Service charges with materials calculation
+- **Automatic Calculations**: Real-time total calculations
 
-### Accessing the Module
-1. Log in to your Perfect Auto Solution system
-2. Click on "Customers" in the left sidebar menu
-3. You'll see the main customers page with a list of all customers
+## 📄 Configuration
 
-### Adding a New Customer
-1. Click the "Add Customer" button
-2. Fill in the required information:
-   - Customer Name (required)
-   - Mobile Number (required, must be unique)
-   - Email Address (optional)
-   - Address (optional)
-3. Click "Create Customer"
+### Environment Detection
+The system automatically detects environment:
+- **Local**: `localhost` or `127.0.0.1` → Development mode
+- **Production**: Other domains → Production mode
 
-### Managing Customer Transactions
-1. Click on the "View" icon next to any customer
-2. You'll see the customer's details and transaction history
-3. Use the action buttons to:
-   - **Add Payment**: Record money received from the customer
-   - **Add Charge**: Record services provided to the customer
-   - **Edit**: Modify customer information
+### Auto-Configuration
+- Base URL and assets URL auto-set
+- CSRF protection enabled/disabled based on environment
+- Error reporting configured per environment
 
-### Understanding Balances
-- **Positive Balance**: Customer owes money (red color)
-- **Negative Balance**: Customer has credit (green color)
-- **Zero Balance**: Customer account is settled
+## 📊 Database Schema
 
-### Transaction Types
-- **Credit**: Money received from customer (payments)
-- **Debit**: Money owed to customer (charges for services)
+### Core Tables
+- `users`: System users and authentication
+- `customers`: Customer information and contact details
+- `vehicles`: Vehicle registration and details
+- `transactions`: Financial transactions and history
 
-## Key Features
+### Key Relationships
+- Customers can have multiple vehicles
+- Transactions linked to customers and vehicles
+- Complete audit trail maintained
 
-### Customer Search
-- Search by customer name, mobile number, or email
-- Real-time filtering of results
+## 🔒 Security Features
 
-### Financial Summary
-- Total credit and debit amounts
-- Current balance calculation
-- Transaction count
-- Vehicle count
+- **Input Validation**: All user inputs sanitized
+- **SQL Injection Prevention**: Parameterized queries
+- **XSS Protection**: Global XSS filtering
+- **CSRF Protection**: Cross-site request forgery prevention
+- **Session Security**: Enhanced session management
+- **File Access Control**: Sensitive files protected
 
-### Transaction History
-- Chronological list of all transactions
-- Running balance calculation
-- Transaction details including related vehicles
+## 🚀 Performance Features
 
-### Export Capabilities
-- The module integrates with existing export functionality
-- Export customer data and transaction history
+- **Database Optimization**: Indexed queries and efficient operations
+- **Output Compression**: Gzip compression enabled
+- **Static File Caching**: CSS, JS, and images cached
+- **Code Optimization**: Modern PHP syntax and efficient algorithms
 
-## Database Schema
+## 📝 Recent Updates
 
-### Customers Table
-```sql
-- id (Primary Key)
-- customer_name
-- mobile_number (Unique)
-- email
-- address
-- status (active/inactive)
-- created_at
-- updated_at
-```
+### Latest Features (Current Version)
+- ✅ Responsive sidebar with "Perfect Management" branding
+- ✅ Differentiated "Add Charge" and "Add Payment" flows
+- ✅ Materials management with automatic calculations
+- ✅ Environment auto-detection and configuration
+- ✅ Production-ready security and performance optimizations
+- ✅ Mobile-optimized interface with collapsible sidebar
+- ✅ Submenu support for customer management
 
-### Transactions Table
-```sql
-- id (Primary Key)
-- customer_id (Foreign Key)
-- vehicle_id (Foreign Key, optional)
-- type (credit/debit)
-- amount
-- description
-- payment_method
-- created_at
-- updated_at
-```
+## 📞 Support
 
-## Integration with Existing System
+For technical support or feature requests, please contact your system administrator.
 
-The customer module integrates seamlessly with your existing vehicle management system:
-- Transactions can be linked to specific vehicles
-- Customer information is used in vehicle records
-- Reports can include customer transaction data
+## 📄 License
 
-## Security Features
-
-- Input validation and sanitization
-- SQL injection prevention
-- XSS protection
-- Proper access control through session management
-
-## Future Enhancements
-
-Potential improvements for the module:
-- Customer categories/tags
-- Payment reminders
-- Customer statements/ledgers
-- Bulk operations
-- Advanced reporting
-- Customer communication history
-- Loyalty programs
-
-## Support
-
-For any issues or questions about the customer transaction tracking module, please refer to the main system documentation or contact your system administrator. 
+This project is proprietary software for Perfect Auto Solution. 

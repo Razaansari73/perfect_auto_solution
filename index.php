@@ -54,7 +54,12 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-	define('ENVIRONMENT', 'development');
+	// Auto-detect environment based on server name
+	if ($_SERVER['SERVER_NAME'] === 'localhost' || $_SERVER['SERVER_NAME'] === '127.0.0.1') {
+		define('ENVIRONMENT', 'development');
+	} else {
+		define('ENVIRONMENT', 'production');
+	}
 
 /*
  *---------------------------------------------------------------
@@ -64,16 +69,19 @@
  * Different environments will require different levels of error reporting.
  * By default development will show errors but testing and live will hide them.
  */
-switch (ENVIRONMENT)
+	switch (ENVIRONMENT)
 {
 	case 'development':
-		error_reporting(0);
+		error_reporting(E_ALL);
 		ini_set('display_errors', 1);
+		ini_set('log_errors', 1);
 	break;
 
 	case 'production':
+		error_reporting(0);
 		ini_set('display_errors', 0);
-		error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT & ~E_USER_NOTICE & ~E_USER_DEPRECATED);
+		ini_set('log_errors', 1);
+		ini_set('error_log', APPPATH . 'logs/error.log');
 	break;
 
 	default:

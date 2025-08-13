@@ -55,6 +55,13 @@ class Vehicles extends CI_Controller {
         $this->form_validation->set_rules('entry_date', 'Entry Date', 'required');
 
         if ($this->form_validation->run()) {
+            // Check vehicle number uniqueness
+            $vehicle_number = $this->input->post('vehicle_number');
+            if (!$this->vehicle_model->is_vehicle_number_unique($vehicle_number)) {
+                echo json_encode(['success' => false, 'message' => 'Vehicle number already exists. Please use a different number.']);
+                exit;
+            }
+            
             $data = [
                 'vehicle_type' => $this->input->post('vehicle_type'),
                 'vehicle_number' => $this->input->post('vehicle_number'),
@@ -146,7 +153,8 @@ class Vehicles extends CI_Controller {
 
         echo json_encode([
             'table' => $rows,
-            'pagination' => $pagination
+            'pagination' => $pagination,
+            'total' => $total
         ]);
         exit;
     }
@@ -179,6 +187,21 @@ class Vehicles extends CI_Controller {
         exit;
     }
 
+    // AJAX: Check vehicle number uniqueness
+    public function ajax_check_vehicle_number() {
+        $vehicle_number = $this->input->get('vehicle_number');
+        $exclude_id = $this->input->get('exclude_id');
+        
+        if (!$vehicle_number) {
+            echo json_encode(['success' => false, 'message' => 'Vehicle number is required.']);
+            exit;
+        }
+        
+        $is_unique = $this->vehicle_model->is_vehicle_number_unique($vehicle_number, $exclude_id);
+        echo json_encode(['success' => true, 'is_unique' => $is_unique]);
+        exit;
+    }
+
     // AJAX: Update vehicle
     public function ajax_update() {
         $this->load->library('form_validation');
@@ -193,6 +216,14 @@ class Vehicles extends CI_Controller {
 
         if ($this->form_validation->run()) {
             $id = $this->input->post('id');
+            $vehicle_number = $this->input->post('vehicle_number');
+            
+            // Check vehicle number uniqueness (excluding current vehicle)
+            if (!$this->vehicle_model->is_vehicle_number_unique($vehicle_number, $id)) {
+                echo json_encode(['success' => false, 'message' => 'Vehicle number already exists. Please use a different number.']);
+                exit;
+            }
+            
             $data = [
                 'vehicle_type' => $this->input->post('vehicle_type'),
                 'vehicle_number' => $this->input->post('vehicle_number'),

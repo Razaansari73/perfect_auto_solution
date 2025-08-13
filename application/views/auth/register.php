@@ -150,10 +150,47 @@
     @media (max-width: 768px) {
       .container {
         flex-direction: column-reverse;
+        width: 95%;
+        max-width: 400px;
       }
 
       .side-image {
-        height: 200px;
+        height: 150px;
+      }
+
+      .form-box {
+        padding: 30px 20px;
+      }
+
+      .form-box h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: 98%;
+        margin: 10px;
+      }
+
+      .form-box {
+        padding: 25px 15px;
+      }
+
+      .form-box h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+
+      .input-box input {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .login-btn {
+        padding: 10px;
+        font-size: 14px;
       }
     }
   </style>
@@ -164,14 +201,33 @@
   <div class="side-image"></div>
   <div class="form-box">
     <h2>PERFECT MANAGEMENT</h2>
-    <form action="<?= base_url('auth/save_user') ?>" method="POST" novalidate>
+    
+    <?php if($this->session->flashdata('error')): ?>
+      <div style="background: rgba(255, 0, 0, 0.1); border: 1px solid #ff0000; color: #ff0000; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+        <?= $this->session->flashdata('error') ?>
+      </div>
+    <?php endif; ?>
+    
+    <?php if($this->session->flashdata('success')): ?>
+      <div style="background: rgba(0, 255, 0, 0.1); border: 1px solid #00ff00; color: #00ff00; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+        <?= $this->session->flashdata('success') ?>
+      </div>
+    <?php endif; ?>
+    
+    <form action="<?= base_url('auth/register') ?>" method="POST" novalidate>
       <div class="input-box">
         <label>Full Name</label>
-        <input type="text" name="name" required placeholder="Enter your name" />
+        <input type="text" name="name" required placeholder="Enter your name" value="<?= set_value('name') ?>" />
+        <?php if(form_error('name')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('name') ?></div>
+        <?php endif; ?>
       </div>
       <div class="input-box">
         <label>Email</label>
-        <input type="email" name="email" required placeholder="Enter your email" />
+        <input type="email" name="email" required placeholder="Enter your email" value="<?= set_value('email') ?>" />
+        <?php if(form_error('email')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('email') ?></div>
+        <?php endif; ?>
       </div>
       <div class="input-box">
         <label>Password</label>
@@ -190,6 +246,26 @@
           <div class="strength-meter-fill" id="strengthFill"></div>
         </div>
         <div class="strength-text" id="strengthText">Password strength: </div>
+        <?php if(form_error('password')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('password') ?></div>
+        <?php endif; ?>
+      </div>
+      <div class="input-box">
+        <label>Confirm Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            required
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+          />
+          <span onclick="toggleConfirmPassword()" id="toggleConfirmIcon">👁️</span>
+        </div>
+        <?php if(form_error('confirm_password')): ?>
+          <div style="color: #ff0000; font-size: 12px; margin-top: 5px;"><?= form_error('confirm_password') ?></div>
+        <?php endif; ?>
       </div>
       <button type="submit" class="login-btn">Register</button>
       <div class="register">
@@ -212,7 +288,38 @@
     }
   }
 
+  function toggleConfirmPassword() {
+    const pass = document.getElementById("confirm_password");
+    const icon = document.getElementById("toggleConfirmIcon");
+    if (pass.type === "password") {
+      pass.type = "text";
+      icon.textContent = "🙈";
+    } else {
+      pass.type = "password";
+      icon.textContent = "👁️";
+    }
+  }
+
+  // Password matching validation
+  const confirmPasswordInput = document.getElementById("confirm_password");
   const passwordInput = document.getElementById("password");
+
+  function checkPasswordMatch() {
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    if (confirmPassword && password !== confirmPassword) {
+      confirmPasswordInput.style.borderColor = "red";
+      confirmPasswordInput.style.borderWidth = "2px";
+    } else {
+      confirmPasswordInput.style.borderColor = "";
+      confirmPasswordInput.style.borderWidth = "";
+    }
+  }
+
+  passwordInput.addEventListener("input", checkPasswordMatch);
+  confirmPasswordInput.addEventListener("input", checkPasswordMatch);
+
   const strengthFill = document.getElementById("strengthFill");
   const strengthText = document.getElementById("strengthText");
 

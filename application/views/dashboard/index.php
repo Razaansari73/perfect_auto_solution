@@ -124,7 +124,7 @@
 </style>
 
 <!-- Dashboard Header -->
-<!-- <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg shadow-lg mb-8 animate-fade-in-up">
+<div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg shadow-lg mb-8 animate-fade-in-up">
     <div class="px-8 py-6">
         <div class="flex items-center justify-between">
             <div>
@@ -138,26 +138,12 @@
             </div>
         </div>
     </div>
-</div> -->
+</div>
 
-<!-- Quick Stats Overview -->
-<div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-    <!-- Total Revenue -->
-    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500 stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm font-medium text-gray-600 mb-1">Total Revenue</p>
-                <p class="text-2xl font-bold text-gray-900">₹<?= number_format(($summary['paidAmount'] ?? 0) + ($customer_summary['total_credit'] ?? 0), 2) ?></p>
-                <p class="text-xs text-green-600 mt-1">Total revenue collected</p>
-            </div>
-            <div class="bg-green-100 p-3 rounded-full">
-                <i class="fas fa-chart-line text-green-600 text-xl"></i>
-            </div>
-        </div>
-    </div>
-
+<!-- Non-Sensitive Quick Stats Overview (Top Section) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
     <!-- Total Customers -->
-    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500 stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
+    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500 stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600 mb-1">Total Customers</p>
@@ -171,7 +157,7 @@
     </div>
 
     <!-- Total Vehicles -->
-    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500 stat-card animate-fade-in-up" style="animation-delay: 0.3s;">
+    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500 stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600 mb-1">Total Vehicles</p>
@@ -184,16 +170,16 @@
         </div>
     </div>
 
-    <!-- Pending Amount -->
-    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500 stat-card animate-fade-in-up" style="animation-delay: 0.4s;">
+    <!-- Total Transactions -->
+    <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-500 stat-card animate-fade-in-up" style="animation-delay: 0.3s;">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm font-medium text-gray-600 mb-1">Pending Amount</p>
-                <p class="text-2xl font-bold text-gray-900">₹<?= number_format(($summary['unpaidAmount'] ?? 0) + ($customer_summary['total_debit'] ?? 0), 2) ?></p>
-                <p class="text-xs text-orange-600 mt-1">Total pending amounts</p>
+                <p class="text-sm font-medium text-gray-600 mb-1">Total Transactions</p>
+                <p class="text-2xl font-bold text-gray-900"><?= $customer_summary['total_transactions'] ?? 0 ?></p>
+                <p class="text-xs text-indigo-600 mt-1">Total transactions processed</p>
             </div>
-            <div class="bg-orange-100 p-3 rounded-full">
-                <i class="fas fa-exclamation-triangle text-orange-600 text-xl"></i>
+            <div class="bg-indigo-100 p-3 rounded-full">
+                <i class="fas fa-exchange-alt text-indigo-600 text-xl"></i>
             </div>
         </div>
     </div>
@@ -239,12 +225,12 @@
             </div>
         </div>
 
-        <!-- Vehicle Statistics Cards -->
+        <!-- Non-Sensitive Vehicle Statistics Cards -->
         <div class="mb-8">
             <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                <i class="fas fa-car mr-2 text-blue-600"></i>Vehicle Performance
+                <i class="fas fa-car mr-2 text-blue-600"></i>Vehicle Performance Overview
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="daily-summary-cards">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="daily-summary-cards">
                 <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
                     <div class="flex items-center justify-between">
                         <div>
@@ -259,45 +245,23 @@
                 <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-green-100 text-sm font-medium mb-1">Paid Amount</p>
-                            <p class="text-3xl font-bold" id="daily-paid-amount">₹<?= number_format($summary['paidAmount'] ?? 0, 2) ?></p>
+                            <p class="text-green-100 text-sm font-medium mb-1">Paid Vehicles</p>
+                            <p class="text-3xl font-bold" id="daily-paid-vehicles"><?= isset($summary['paidVehicles']) ? (int)$summary['paidVehicles'] : 0 ?></p>
                         </div>
                         <div class="bg-green-400 bg-opacity-30 p-3 rounded-full">
                             <i class="fas fa-check-circle text-2xl"></i>
                         </div>
                     </div>
                 </div>
-                <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl shadow-lg p-6 text-white">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-yellow-100 text-sm font-medium mb-1">Unpaid Amount</p>
-                            <p class="text-3xl font-bold" id="daily-unpaid-amount">₹<?= number_format($summary['unpaidAmount'] ?? 0, 2) ?></p>
-                        </div>
-                        <div class="bg-yellow-400 bg-opacity-30 p-3 rounded-full">
-                            <i class="fas fa-exclamation-circle text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-xl shadow-lg p-6 text-white">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-cyan-100 text-sm font-medium mb-1">Profit</p>
-                            <p class="text-3xl font-bold" id="daily-profit">₹<?= number_format($summary['profit'] ?? 0, 2) ?></p>
-                        </div>
-                        <div class="bg-cyan-400 bg-opacity-30 p-3 rounded-full">
-                            <i class="fas fa-coins text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
-        <!-- Customer Statistics Cards -->
+        <!-- Non-Sensitive Customer Statistics Cards -->
         <div class="mb-8">
             <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                <i class="fas fa-users mr-2 text-purple-600"></i>Customer Analytics
+                <i class="fas fa-users mr-2 text-purple-600"></i>Customer Analytics Overview
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="daily-customer-summary-cards">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="daily-customer-summary-cards">
                 <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
                     <div class="flex items-center justify-between">
                         <div>
@@ -317,28 +281,6 @@
                         </div>
                         <div class="bg-indigo-400 bg-opacity-30 p-3 rounded-full">
                             <i class="fas fa-exchange-alt text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl shadow-lg p-6 text-white">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-pink-100 text-sm font-medium mb-1">Net Amount</p>
-                            <p class="text-3xl font-bold" id="daily-net-amount">₹<?= isset($customer_summary['net_amount']) ? number_format($customer_summary['net_amount'], 2) : '0.00' ?></p>
-                        </div>
-                        <div class="bg-pink-400 bg-opacity-30 p-3 rounded-full">
-                            <i class="fas fa-chart-line text-2xl"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-6 text-white">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-orange-100 text-sm font-medium mb-1">Active Balances</p>
-                            <p class="text-3xl font-bold" id="daily-active-balances"><?= isset($customer_summary['balance_stats']['positive_balance']) ? (int)$customer_summary['balance_stats']['positive_balance'] : 0 ?></p>
-                        </div>
-                        <div class="bg-orange-400 bg-opacity-30 p-3 rounded-full">
-                            <i class="fas fa-wallet text-2xl"></i>
                         </div>
                     </div>
                 </div>
@@ -403,85 +345,8 @@
             </div>
         </div>
 
-        <!-- Weekly Statistics Tables -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <!-- Vehicle Statistics -->
-            <div class="bg-white rounded-xl shadow-lg">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                        <i class="fas fa-car mr-2 text-blue-600"></i>Vehicle Performance
-                    </h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicles</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paid</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unpaid</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profit</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" id="weekly-table-body">
-                            <?php if (!empty($weekly_stats)): foreach ($weekly_stats as $row): ?>
-                                <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4 text-sm text-gray-900 font-medium"><?= htmlspecialchars($row['date']) ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-900"><?= (int)$row['total_vehicles'] ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-900">₹<?= number_format($row['total_amount'], 2) ?></td>
-                                    <td class="px-6 py-4 text-sm text-green-600 font-medium">₹<?= number_format($row['paid_amount'], 2) ?></td>
-                                    <td class="px-6 py-4 text-sm text-red-600 font-medium">₹<?= number_format($row['unpaid_amount'], 2) ?></td>
-                                    <td class="px-6 py-4 text-sm text-blue-600 font-medium">₹<?= number_format($row['profit'], 2) ?></td>
-                                </tr>
-                            <?php endforeach; else: ?>
-                                <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No data available</td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Customer Statistics -->
-            <div class="bg-white rounded-xl shadow-lg">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                        <i class="fas fa-users mr-2 text-purple-600"></i>Customer Analytics
-                    </h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customers</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transactions</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Credit</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Debit</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Net</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200" id="weekly-customer-table-body">
-                            <?php if (!empty($weekly_customer_stats)): foreach ($weekly_customer_stats as $row): ?>
-                                <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4 text-sm text-gray-900 font-medium"><?= htmlspecialchars($row['date']) ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-900"><?= (int)$row['total_customers'] ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-900"><?= (int)$row['total_transactions'] ?></td>
-                                    <td class="px-6 py-4 text-sm text-green-600 font-medium">₹<?= number_format($row['total_credit'], 2) ?></td>
-                                    <td class="px-6 py-4 text-sm text-red-600 font-medium">₹<?= number_format($row['total_debit'], 2) ?></td>
-                                    <td class="px-6 py-4 text-sm text-blue-600 font-medium">₹<?= number_format($row['total_credit'] - $row['total_debit'], 2) ?></td>
-                                </tr>
-                            <?php endforeach; else: ?>
-                                <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No data available</td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        
         <!-- Weekly Chart -->
-        <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">Weekly Trends</h3>
                 <div class="flex space-x-2">
@@ -1135,9 +1000,7 @@ $(function() {
         $.get('<?= site_url('dashboard/daily_summary') ?>', {date: date}, function(res) {
             if (res && res.summary) {
                 $('#daily-total-vehicles').text(res.summary.totalVehicles || 0);
-                $('#daily-paid-amount').text(res.summary.paidAmount || 0);
-                $('#daily-unpaid-amount').text(res.summary.unpaidAmount || 0);
-                $('#daily-profit').text(res.summary.profit || 0);
+                $('#daily-paid-vehicles').text(res.summary.paidVehicles || 0);
                 
                 // Update the chart with new data
                 if (res.summary.vehicleCounts) {
@@ -1146,9 +1009,7 @@ $(function() {
             } else {
                 // Reset to zero if no data
                 $('#daily-total-vehicles').text('0');
-                $('#daily-paid-amount').text('0');
-                $('#daily-unpaid-amount').text('0');
-                $('#daily-profit').text('0');
+                $('#daily-paid-vehicles').text('0');
             }
         }, 'json').fail(function(xhr, status, error) {
             console.log('Daily summary AJAX error:', error);
@@ -1159,8 +1020,6 @@ $(function() {
             if (res && res.customer_summary) {
                 $('#daily-total-customers').text(res.customer_summary.total_customers || 0);
                 $('#daily-total-transactions').text(res.customer_summary.total_transactions || 0);
-                $('#daily-net-amount').text('₹' + (res.customer_summary.net_amount ? parseFloat(res.customer_summary.net_amount).toFixed(2) : '0.00'));
-                $('#daily-active-balances').text(res.customer_summary.balance_stats ? res.customer_summary.balance_stats.positive_balance || 0 : 0);
                 
                 // Update the customer chart with new data
                 if (res.customer_summary.balance_stats) {
@@ -1170,8 +1029,6 @@ $(function() {
                 // Reset to zero if no data
                 $('#daily-total-customers').text('0');
                 $('#daily-total-transactions').text('0');
-                $('#daily-net-amount').text('₹0.00');
-                $('#daily-active-balances').text('0');
             }
         }, 'json').fail(function(xhr, status, error) {
             console.log('Daily customer summary AJAX error:', error);
@@ -1251,4 +1108,192 @@ $(function() {
         window.location = '<?= site_url('dashboard/export_monthly_pdf?month=') ?>' + encodeURIComponent(month) + '&year=' + encodeURIComponent(year);
     });
 });
-</script> 
+
+// Add scroll-to-top button functionality
+$(window).scroll(function() {
+    if ($(this).scrollTop() > 300) {
+        $('#scroll-to-top').fadeIn();
+    } else {
+        $('#scroll-to-top').fadeOut();
+    }
+});
+
+$('#scroll-to-top').click(function() {
+    $('html, body').animate({scrollTop: 0}, 800);
+    return false;
+});
+</script>
+
+<!-- Financial Information Section (Bottom) -->
+<div class="mt-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl shadow-lg p-8">
+    <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Financial Details</h2>
+        <p class="text-gray-600">Scroll down to view detailed financial information</p>
+        <div class="w-16 h-1 bg-blue-500 mx-auto mt-4 rounded-full"></div>
+    </div>
+
+    <!-- Financial Quick Stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Revenue -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500 stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 mb-1">Total Revenue</p>
+                    <p class="text-2xl font-bold text-gray-900">₹<?= number_format(($summary['paidAmount'] ?? 0) + ($customer_summary['total_credit'] ?? 0), 2) ?></p>
+                    <p class="text-xs text-green-600 mt-1">Total revenue collected</p>
+                </div>
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Amount -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500 stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 mb-1">Pending Amount</p>
+                    <p class="text-2xl font-bold text-gray-900">₹<?= number_format(($summary['unpaidAmount'] ?? 0) + ($customer_summary['total_debit'] ?? 0), 2) ?></p>
+                    <p class="text-xs text-orange-600 mt-1">Total pending amounts</p>
+                </div>
+                <div class="bg-orange-100 p-3 rounded-full">
+                    <i class="fas fa-exclamation-triangle text-orange-600 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Net Profit -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500 stat-card animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 mb-1">Net Profit</p>
+                    <p class="text-2xl font-bold text-gray-900">₹<?= number_format(($summary['profit'] ?? 0), 2) ?></p>
+                    <p class="text-xs text-blue-600 mt-1">Total profit earned</p>
+                </div>
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-coins text-blue-600 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Balances -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500 stat-card animate-fade-in-up" style="animation-delay: 0.4s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 mb-1">Active Balances</p>
+                    <p class="text-2xl font-bold text-gray-900"><?= isset($customer_summary['balance_stats']['positive_balance']) ? (int)$customer_summary['balance_stats']['positive_balance'] : 0 ?></p>
+                    <p class="text-xs text-purple-600 mt-1">Customers with balances</p>
+                </div>
+                <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-wallet text-purple-600 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Financial Tables -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Vehicle Financial Details -->
+        <div class="bg-white rounded-xl shadow-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-car mr-2 text-blue-600"></i>Vehicle Financial Performance
+                </h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-green-600">Paid Amount</p>
+                                <p class="text-xl font-bold text-green-700">₹<?= number_format($summary['paidAmount'] ?? 0, 2) ?></p>
+                            </div>
+                            <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-red-600">Unpaid Amount</p>
+                                <p class="text-xl font-bold text-red-700">₹<?= number_format($summary['unpaidAmount'] ?? 0, 2) ?></p>
+                            </div>
+                            <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-blue-600">Total Amount</p>
+                                <p class="text-xl font-bold text-blue-700">₹<?= number_format(($summary['paidAmount'] ?? 0) + ($summary['unpaidAmount'] ?? 0), 2) ?></p>
+                            </div>
+                            <i class="fas fa-calculator text-blue-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-cyan-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-cyan-600">Profit</p>
+                                <p class="text-xl font-bold text-cyan-700">₹<?= number_format($summary['profit'] ?? 0, 2) ?></p>
+                            </div>
+                            <i class="fas fa-chart-line text-cyan-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Financial Details -->
+        <div class="bg-white rounded-xl shadow-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-users mr-2 text-purple-600"></i>Customer Financial Analytics
+                </h3>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-green-600">Total Credit</p>
+                                <p class="text-xl font-bold text-green-700">₹<?= number_format($customer_summary['total_credit'] ?? 0, 2) ?></p>
+                            </div>
+                            <i class="fas fa-plus-circle text-green-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-red-600">Total Debit</p>
+                                <p class="text-xl font-bold text-red-700">₹<?= number_format($customer_summary['total_debit'] ?? 0, 2) ?></p>
+                            </div>
+                            <i class="fas fa-minus-circle text-red-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-blue-600">Net Amount</p>
+                                <p class="text-xl font-bold text-blue-700">₹<?= isset($customer_summary['net_amount']) ? number_format($customer_summary['net_amount'], 2) : '0.00' ?></p>
+                            </div>
+                            <i class="fas fa-balance-scale text-blue-500 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-orange-600">Balance Status</p>
+                                <p class="text-xl font-bold text-orange-700"><?= isset($customer_summary['balance_stats']['positive_balance']) ? (int)$customer_summary['balance_stats']['positive_balance'] : 0 ?> Active</p>
+                            </div>
+                            <i class="fas fa-user-check text-orange-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scroll to Top Button -->
+<button id="scroll-to-top" class="fixed bottom-8 right-8 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 opacity-0 invisible">
+    <i class="fas fa-arrow-up"></i>
+</button>
